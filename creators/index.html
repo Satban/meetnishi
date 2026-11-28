@@ -1,0 +1,427 @@
+---
+render_with_liquid: false
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nishi Founding Creator Program</title>
+  <meta name="description" content="Create with purpose. Show how you actually use Nishi, earn per approved video plus commission, and help your audience discover a more personal approach to nutrition.">
+  <link rel="canonical" href="https://meetnishi.com/creators/">
+  <meta property="og:title" content="Nishi Founding Creator Program">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://meetnishi.com/creators/">
+  <meta property="og:description" content="Create with purpose. Earn per approved video plus commission on subscriptions. For creators who care about food, wellness and everyday health.">
+  <meta property="og:image" content="https://meetnishi.com/assets/og/orgs.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Nishi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nishi Founding Creator Program">
+  <meta name="twitter:description" content="Create with purpose. Earn per approved video plus commission on subscriptions.">
+  <meta name="twitter:image" content="https://meetnishi.com/assets/og/orgs.png">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/render.css">
+  <link rel="stylesheet" href="/styles/motion.css">
+  <style>
+    /* ---- Creators page: a few page-specific pieces, built on main.css tokens ---- */
+    .cr-earn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-sm);
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .cr-earn-card {
+      background: var(--bg-dark);
+      color: #fff;
+      padding: 32px 28px;
+      border-radius: var(--radius-sm);
+    }
+    .cr-earn-card .cr-figure {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 44px;
+      line-height: 1;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .cr-earn-card .cr-label {
+      font-size: 14px;
+      color: #E7EBF0;
+      line-height: 1.45;
+    }
+    .cr-note {
+      max-width: 820px;
+      margin: var(--space-md) auto 0;
+      background: var(--accent-tint);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-soft);
+    }
+    .cr-note strong { color: var(--text); }
+
+    .cr-shots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .cr-shot { text-align: left; }
+    .cr-shot img {
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .cr-shot h3 { font-size: 18px; margin: 14px 0 6px; }
+    .cr-shot p { font-size: 14px; line-height: 1.55; color: var(--text-soft); margin: 0; }
+
+    .cr-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .cr-step .cr-step-num {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 32px;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .cr-step h3 { font-size: 19px; margin: 10px 0 8px; }
+    .cr-step p { font-size: 14.5px; line-height: 1.6; color: var(--text-soft); margin: 0; }
+
+    .cr-hooks {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .cr-hook {
+      border-left: 3px solid var(--accent);
+      padding: 4px 0 4px 18px;
+    }
+    .cr-hook h4 { font-size: 15px; margin: 0 0 6px; letter-spacing: 0.01em; }
+    .cr-hook p { font-size: 15px; line-height: 1.55; color: var(--text-soft); margin: 0; font-style: italic; }
+
+    .cr-guides {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md) var(--space-lg);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .cr-guide h3 { font-size: 17px; margin: 0 0 8px; }
+    .cr-guide p { font-size: 14.5px; line-height: 1.6; color: var(--text-soft); margin: 0; }
+
+    .cr-apply-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+      max-width: 880px;
+      margin: var(--space-lg) auto 0;
+      text-align: left;
+    }
+    .cr-apply-step .cr-step-num { font-family: "Newsreader", Georgia, serif; font-size: 28px; color: var(--accent); }
+    .cr-apply-step h3 { font-size: 16px; margin: 8px 0 6px; }
+    .cr-apply-step p { font-size: 14px; line-height: 1.55; color: #E7EBF0; margin: 0; }
+    .closing-cta .cr-apply-step h3 { color: #fff; }
+
+    @media (max-width: 760px) {
+      .cr-earn-grid, .cr-shots, .cr-steps, .cr-hooks, .cr-guides, .cr-apply-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo"><img src="/assets/nishi_wordmark.png" alt="Nishi"></a>
+      <ul class="nav-links">
+        <li><a href="/how-it-works.html">How it works</a></li>
+        <li><a href="/pricing.html">Pricing</a></li>
+        <li><a href="https://labs.meetnishi.com">Labs</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/orgs/">For organizations</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="/signin.html" class="link">Sign in</a>
+        <a href="#apply" class="btn btn-primary">Apply to create</a>
+      </div>
+      <button class="nav-toggle" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="nav-drawer">
+    <ul>
+      <li><a href="/how-it-works.html">How it works</a></li>
+      <li><a href="/pricing.html">Pricing</a></li>
+      <li><a href="https://labs.meetnishi.com">Labs</a></li>
+      <li><a href="/faq.html">FAQ</a></li>
+      <li><a href="/blog/">Blog</a></li>
+      <li><a href="/orgs/">For organizations</a></li>
+      <li><a href="/signin.html">Sign in</a></li>
+    </ul>
+    <a href="#apply" class="btn btn-primary">Apply to create</a>
+  </div>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <span class="eyebrow">Founding Creator Program</span>
+        <h1>Create with purpose.</h1>
+        <p class="lead">Help your audience discover a more personal approach to nutrition. Show how you actually use Nishi, in your own voice, and earn for it. For creators who care about food, wellness and everyday health.</p>
+        <div class="hero-cta" style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+          <a href="#apply" class="btn btn-primary">Apply to create</a>
+          <a href="#how" class="link">See how it works</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ Earn ============ -->
+  <section class="section section-warm">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow-text">The opportunity</span>
+        <h2>Create. Share. Earn.</h2>
+        <p class="lead">A simple, honest structure. Make a short video that shows one real moment, and earn when it is approved and when your audience subscribes.</p>
+      </div>
+      <div class="cr-earn-grid stagger">
+        <div class="cr-earn-card">
+          <div class="cr-figure">$20</div>
+          <div class="cr-label">Per approved video</div>
+        </div>
+        <div class="cr-earn-card">
+          <div class="cr-figure">20%</div>
+          <div class="cr-label">Commission on attributed subscription sales</div>
+        </div>
+        <div class="cr-earn-card">
+          <div class="cr-figure">Weekly</div>
+          <div class="cr-label">Payout schedule</div>
+        </div>
+      </div>
+      <div class="cr-note reveal">
+        <strong>How commission works.</strong> Nishi is $79.99/year or $8.99/month. We provide annual-plan discount codes for creators, users and followers. You earn 20% on attributed annual and monthly subscription sales, calculated on the actual purchase price after any discount. Monthly plans may not be discounted. Strong content may lead to additional paid collaborations. <strong>And every creator gets 12 months of Premium, free.</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Who ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow-text">Who we want to work with</span>
+        <h2>Make healthy eating feel approachable.</h2>
+        <p class="lead">Food and recipe creators, wellness storytellers, GLP-1 journey creators, busy parents and lifestyle creators. If your audience cares about what they eat and how they feel, you are who we are looking for.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Partnership ============ -->
+  <section class="section section-warm">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow-text">A partnership, not a script</span>
+        <h2>Your voice, your idea.</h2>
+        <p class="lead">Explore the app, choose a feature that fits your audience and show how you actually use it. We welcome honest experiences and original ideas. There is no script to read and no forced talking points, just a real moment told your way.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Product moments ============ -->
+  <section class="section" id="how">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow-text">The product</span>
+        <h2>From "what should I eat?" to a plan that fits.</h2>
+        <p class="lead">Show one useful moment, not a feature tour. These are the moments creators tell best.</p>
+      </div>
+      <div class="cr-shots stagger">
+        <div class="cr-shot">
+          <img src="/assets/orgs/ask-nishi.jpg" alt="Asking Nishi what to eat by voice or chat" loading="lazy">
+          <h3>Log by voice or chat</h3>
+          <p>Say what you ate in a sentence. No typing out every ingredient.</p>
+        </div>
+        <div class="cr-shot">
+          <img src="/assets/orgs/plan-week.jpg" alt="A planned week of balanced meals in Nishi" loading="lazy">
+          <h3>Plan a week of meals</h3>
+          <p>Personalized, balanced meals sized to your goals, with a grocery list that writes itself.</p>
+        </div>
+        <div class="cr-shot">
+          <img src="/assets/orgs/glp1-tracker.jpg" alt="Nishi's GLP-1 nutrition support" loading="lazy">
+          <h3>Nutrition for GLP-1 and beyond</h3>
+          <p>When appetite changes, explore meal ideas that keep protein and nutrition in mind.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Restaurant signature ============ -->
+  <section class="section section-warm">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow-text">Signature story</span>
+        <h2>Eating out? Ask Nishi first.</h2>
+        <p class="lead">Restaurant ordering is the moment that lands. Show how Nishi helps you explore menu choices that fit your goals, preferences and everyday life.</p>
+      </div>
+      <div class="cr-steps stagger">
+        <div class="cr-step">
+          <div class="cr-step-num">01</div>
+          <h3>Set the scene</h3>
+          <p>Film at a restaurant, in the drive-through or while browsing a menu.</p>
+        </div>
+        <div class="cr-step">
+          <div class="cr-step-num">02</div>
+          <h3>Ask a real question</h3>
+          <p>"What could I order here if I want a protein-rich lunch?" Show the actual response for a supported restaurant.</p>
+        </div>
+        <div class="cr-step">
+          <div class="cr-step-num">03</div>
+          <h3>Make your choice</h3>
+          <p>Explain what you chose and why. Show the meal and invite viewers to try Nishi.</p>
+        </div>
+      </div>
+      <p class="cr-note reveal">Use current menu information. Nutrition values may be estimates, and Nishi never promises allergen safety.</p>
+    </div>
+  </section>
+
+  <!-- ============ Hooks ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow-text">Creative inspiration</span>
+        <h2>Six ways to tell your story.</h2>
+        <p class="lead">Use these hooks as a starting point, then make them your own.</p>
+      </div>
+      <div class="cr-hooks stagger">
+        <div class="cr-hook"><h4>Restaurant ordering</h4><p>"Come order lunch with me. I'm asking Nishi what fits my goals."</p></div>
+        <div class="cr-hook"><h4>Voice meal logging</h4><p>"Instead of typing every ingredient, I'm just telling Nishi what I ate."</p></div>
+        <div class="cr-hook"><h4>GLP-1 nutrition</h4><p>"When my appetite changes, here's how I explore meal ideas and keep nutrition in mind."</p></div>
+        <div class="cr-hook"><h4>Meal planning</h4><p>"Let's plan a week of meals without staring at a blank grocery list."</p></div>
+        <div class="cr-hook"><h4>Kitchen &amp; recipes</h4><p>"What can I make with what I already have at home?"</p></div>
+        <div class="cr-hook"><h4>Personal insights</h4><p>"Here's what I learned about my eating habits this week."</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Guidelines ============ -->
+  <section class="section section-warm">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow-text">Content guidelines</span>
+        <h2>Make it real.</h2>
+        <p class="lead">The suggested deliverable is one 30 to 60 second vertical video. A few simple rules keep it honest and effective.</p>
+      </div>
+      <div class="cr-guides stagger">
+        <div class="cr-guide">
+          <h3>Film for mobile</h3>
+          <p>9:16 vertical, ideally 1080 by 1920. Clear audio, natural lighting, readable captions and a real app screen recording. Hook viewers in the first three seconds.</p>
+        </div>
+        <div class="cr-guide">
+          <h3>Show, don't just tell</h3>
+          <p>Demonstrate one feature in context, in your own voice. End with a clear invitation to discover Nishi at meetnishi.com.</p>
+        </div>
+        <div class="cr-guide">
+          <h3>Keep health claims responsible</h3>
+          <p>No guaranteed weight loss, medical claims, medication advice or before-and-after promises. Nishi is a nutrition companion, not a substitute for professional care. Protect personal health information.</p>
+        </div>
+        <div class="cr-guide">
+          <h3>Disclose and submit</h3>
+          <p>Clearly disclose paid or affiliate relationships in the video and caption, for example #ad. Submit for review and confirm posting requirements, usage rights and any follower offer before publishing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Apply (closing) ============ -->
+  <section class="closing-cta closing-v2 solid" id="apply">
+    <div class="container">
+      <h2 class="reveal">Ready to create with Nishi?</h2>
+      <p class="reveal">Tell us who you are and what you love to make. We review every application and reply personally.</p>
+      <a href="https://jointrybe.com/auth/program-invite/cmwzwd7n0000c0wlicxdcni64" class="btn btn-primary reveal" target="_blank" rel="noopener">Apply on Trybe</a>
+      <p class="reveal" style="margin-top:14px; font-size:14px; color:#E7EBF0;">Questions first? Email <a href="mailto:creators@meetnishi.com" style="color:#fff; text-decoration:underline;">creators@meetnishi.com</a>.</p>
+      <div class="cr-apply-steps">
+        <div class="cr-apply-step reveal">
+          <div class="cr-step-num">01</div>
+          <h3>Apply</h3>
+          <p>Open the Trybe invite and tell us your handles, your audience, and one Nishi moment you'd love to film.</p>
+        </div>
+        <div class="cr-apply-step reveal">
+          <div class="cr-step-num">02</div>
+          <h3>Get set up</h3>
+          <p>We confirm your details, share your creator discount code and get you into the program.</p>
+        </div>
+        <div class="cr-apply-step reveal">
+          <div class="cr-step-num">03</div>
+          <h3>Create &amp; earn</h3>
+          <p>Make your video, submit for a quick review, and get paid weekly once it's approved.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img class="footer-mark" src="/assets/nishi_logo.png" alt="Nishi">
+          <p class="footer-tagline">Your nutrition companion for metabolic health and mindful eating.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="/how-it-works.html">How it works</a></li>
+            <li><a href="/pricing.html">Pricing</a></li>
+            <li><a href="/faq.html">FAQ</a></li>
+            <li><a href="/blog/">Blog</a></li>
+            <li><a href="https://labs.meetnishi.com">Nishi Labs</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="/story.html">Story</a></li>
+            <li><a href="/creators/">For creators</a></li>
+            <li><a href="mailto:support@meetnishi.com">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/terms">Terms</a></li>
+            <li><a href="/consumer-health-privacy">Health Data Privacy</a></li>
+            <li><a href="/safety">Safety</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-legal">Nishi is a food and wellness companion, not a medical service. It does not diagnose, treat, or prescribe, and it is not a substitute for advice from a qualified healthcare professional. Always talk to your doctor about your health, diet, and any medications.</p>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Nishi</span>
+        <span><a href="mailto:support@meetnishi.com">support@meetnishi.com</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/motion.js"></script>
+</body>
+</html>
