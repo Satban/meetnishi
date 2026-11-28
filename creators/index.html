@@ -69,20 +69,26 @@ render_with_liquid: false
     .cr-note strong { color: var(--text); }
 
     .cr-gallery {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
       gap: var(--space-md);
       max-width: 1040px;
       margin: 0 auto;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
     }
     .cr-gallery img {
-      width: 100%;
+      flex: 0 0 auto;
+      width: 256px;
+      max-width: 72vw;
       height: auto;
       display: block;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
+      scroll-snap-align: start;
     }
-    @media (max-width: 920px) { .cr-gallery { grid-template-columns: repeat(2, 1fr); } }
 
     .cr-video {
       max-width: 880px;
