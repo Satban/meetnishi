@@ -68,23 +68,31 @@ render_with_liquid: false
     }
     .cr-note strong { color: var(--text); }
 
-    .cr-shots {
+    .cr-gallery {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: var(--space-md);
-      max-width: 980px;
+      max-width: 1040px;
       margin: 0 auto;
     }
-    .cr-shot { text-align: left; }
-    .cr-shot img {
+    .cr-gallery img {
       width: 100%;
       height: auto;
+      display: block;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      display: block;
     }
-    .cr-shot h3 { font-size: 18px; margin: 14px 0 6px; }
-    .cr-shot p { font-size: 14px; line-height: 1.55; color: var(--text-soft); margin: 0; }
+    @media (max-width: 920px) { .cr-gallery { grid-template-columns: repeat(2, 1fr); } }
+
+    .cr-video {
+      max-width: 880px;
+      margin: var(--space-lg) auto 0;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .cr-video iframe { width: 100%; height: 100%; border: 0; display: block; }
 
     .cr-steps {
       display: grid;
@@ -140,7 +148,7 @@ render_with_liquid: false
     .closing-cta .cr-apply-step h3 { color: #fff; }
 
     @media (max-width: 760px) {
-      .cr-earn-grid, .cr-shots, .cr-steps, .cr-hooks, .cr-guides, .cr-apply-steps {
+      .cr-earn-grid, .cr-steps, .cr-hooks, .cr-guides, .cr-apply-steps {
         grid-template-columns: 1fr;
       }
     }
@@ -253,25 +261,25 @@ render_with_liquid: false
       <div class="section-header reveal">
         <span class="eyebrow-text">The product</span>
         <h2>From "what should I eat?" to a plan that fits.</h2>
-        <p class="lead">Show one useful moment, not a feature tour. These are the moments creators tell best.</p>
+        <p class="lead">The moments creators tell best: log a meal by voice, track macros on GLP-1, plan a week, shop, cook, and see the bigger picture.</p>
       </div>
-      <div class="cr-shots stagger">
-        <div class="cr-shot">
-          <img src="/assets/orgs/ask-nishi.jpg" alt="Asking Nishi what to eat by voice or chat" loading="lazy">
-          <h3>Log by voice or chat</h3>
-          <p>Say what you ate in a sentence. No typing out every ingredient.</p>
-        </div>
-        <div class="cr-shot">
-          <img src="/assets/orgs/plan-week.jpg" alt="A planned week of balanced meals in Nishi" loading="lazy">
-          <h3>Plan a week of meals</h3>
-          <p>Personalized, balanced meals sized to your goals, with a grocery list that writes itself.</p>
-        </div>
-        <div class="cr-shot">
-          <img src="/assets/orgs/glp1-tracker.jpg" alt="Nishi's GLP-1 nutrition support" loading="lazy">
-          <h3>Nutrition for GLP-1 and beyond</h3>
-          <p>When appetite changes, explore meal ideas that keep protein and nutrition in mind.</p>
-        </div>
+      <div class="cr-gallery stagger">
+        <img src="/assets/creators/voice-logging.jpg" alt="Logging a meal by voice or chat in Nishi" loading="lazy">
+        <img src="/assets/creators/track-macros.jpg" alt="Tracking calories and macros on GLP-1 and beyond" loading="lazy">
+        <img src="/assets/creators/plan-week.jpg" alt="A planned week of balanced meals" loading="lazy">
+        <img src="/assets/creators/grocery-list.jpg" alt="A grocery list that writes itself" loading="lazy">
+        <img src="/assets/creators/recipes.jpg" alt="Easy, nutritious recipes tailored to your goals" loading="lazy">
+        <img src="/assets/creators/kitchen.jpg" alt="Track your pantry, fridge and freezer" loading="lazy">
+        <img src="/assets/creators/insights.jpg" alt="Turning progress and habits into clear insights" loading="lazy">
+        <img src="/assets/creators/weight-management.jpg" alt="Weight management, made personal" loading="lazy">
       </div>
+      <!-- Real-app demo video goes here when ready. Drop in the YouTube ID, uncomment, and delete this note:
+      <div class="cr-video reveal">
+        <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Nishi app demo"
+                loading="lazy" allowfullscreen
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      -->
     </div>
   </section>
 
