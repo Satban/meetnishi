@@ -68,11 +68,10 @@ render_with_liquid: false
     }
     .cr-note strong { color: var(--text); }
 
+    .cr-gallery-wrap { position: relative; max-width: 1040px; margin: 0 auto; }
     .cr-gallery {
       display: flex;
       gap: var(--space-md);
-      max-width: 1040px;
-      margin: 0 auto;
       overflow-x: auto;
       padding-bottom: 10px;
       scroll-snap-type: x proximity;
@@ -89,6 +88,29 @@ render_with_liquid: false
       border: 1px solid var(--border);
       scroll-snap-align: start;
     }
+    .cr-scroll-btn {
+      position: absolute;
+      top: calc(50% - 5px);
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 14px rgba(31, 46, 61, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      padding: 0;
+    }
+    .cr-scroll-btn:hover { background: var(--bg-warm); }
+    .cr-scroll-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+    .cr-scroll-btn.prev { left: 6px; }
+    .cr-scroll-btn.next { right: 6px; }
+    .cr-scroll-btn[hidden] { display: none; }
 
     .cr-video {
       max-width: 880px;
@@ -269,7 +291,14 @@ render_with_liquid: false
         <h2>From "what should I eat?" to a plan that fits.</h2>
         <p class="lead">The moments creators tell best: log a meal by voice, track macros on GLP-1, plan a week, shop, cook, and see the bigger picture.</p>
       </div>
-      <div class="cr-gallery stagger">
+      <div class="cr-gallery-wrap">
+      <button type="button" class="cr-scroll-btn prev" id="crPrev" aria-label="Scroll screens left" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="cr-scroll-btn next" id="crNext" aria-label="Scroll screens right">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div class="cr-gallery stagger" id="crGallery">
         <img src="/assets/creators/voice-logging.jpg" alt="Logging a meal by voice or chat in Nishi" loading="lazy">
         <img src="/assets/creators/track-macros.jpg" alt="Tracking calories and macros on GLP-1 and beyond" loading="lazy">
         <img src="/assets/creators/plan-week.jpg" alt="A planned week of balanced meals" loading="lazy">
@@ -278,6 +307,7 @@ render_with_liquid: false
         <img src="/assets/creators/kitchen.jpg" alt="Track your pantry, fridge and freezer" loading="lazy">
         <img src="/assets/creators/insights.jpg" alt="Turning progress and habits into clear insights" loading="lazy">
         <img src="/assets/creators/weight-management.jpg" alt="Weight management, made personal" loading="lazy">
+      </div>
       </div>
       <!-- Real-app demo video goes here when ready. Drop in the YouTube ID, uncomment, and delete this note:
       <div class="cr-video reveal">
@@ -438,5 +468,25 @@ render_with_liquid: false
 
   <script src="/scripts/main.js"></script>
   <script src="/scripts/motion.js"></script>
+  <script>
+    (function () {
+      var g = document.getElementById('crGallery');
+      if (!g) return;
+      var prev = document.getElementById('crPrev');
+      var next = document.getElementById('crNext');
+      function step() { return Math.max(g.clientWidth * 0.8, 272); }
+      if (prev) prev.addEventListener('click', function () { g.scrollBy({ left: -step(), behavior: 'smooth' }); });
+      if (next) next.addEventListener('click', function () { g.scrollBy({ left: step(), behavior: 'smooth' }); });
+      function update() {
+        var atStart = g.scrollLeft <= 2;
+        var atEnd = g.scrollLeft + g.clientWidth >= g.scrollWidth - 2;
+        if (prev) prev.hidden = atStart;
+        if (next) next.hidden = atEnd;       // both hidden when the row isn't scrollable
+      }
+      g.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    })();
+  </script>
 </body>
 </html>
