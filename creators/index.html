@@ -87,6 +87,7 @@ render_with_liquid: false
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       scroll-snap-align: start;
+      cursor: zoom-in;
     }
     .cr-scroll-btn {
       position: absolute;
@@ -96,21 +97,59 @@ render_with_liquid: false
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: #fff;
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 4px 14px rgba(31, 46, 61, 0.18);
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 16px rgba(31, 46, 61, 0.30);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      color: var(--text);
+      color: #fff;
       padding: 0;
     }
-    .cr-scroll-btn:hover { background: var(--bg-warm); }
-    .cr-scroll-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+    .cr-scroll-btn:hover { background: var(--accent-dark); }
+    .cr-scroll-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; }
     .cr-scroll-btn.prev { left: 6px; }
     .cr-scroll-btn.next { right: 6px; }
     .cr-scroll-btn[hidden] { display: none; }
+
+    /* Click-to-zoom lightbox */
+    .cr-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 22, 29, 0.93);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .cr-lightbox[hidden] { display: none; }
+    .cr-lightbox img {
+      max-width: min(92vw, 460px);
+      max-height: 90vh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    .cr-lightbox-close {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top, 0px));
+      right: 16px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cr-lightbox-close:hover { background: rgba(255, 255, 255, 0.28); }
+    .cr-lightbox-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; }
 
     .cr-video {
       max-width: 880px;
@@ -467,6 +506,12 @@ render_with_liquid: false
   </footer>
 
   <script src="/scripts/main.js"></script>
+  <div class="cr-lightbox" id="crLightbox" hidden aria-hidden="true">
+    <button type="button" class="cr-lightbox-close" id="crLightboxClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+    </button>
+    <img id="crLightboxImg" alt="App screen, enlarged">
+  </div>
   <script src="/scripts/motion.js"></script>
   <script>
     (function () {
@@ -486,6 +531,28 @@ render_with_liquid: false
       g.addEventListener('scroll', update, { passive: true });
       window.addEventListener('resize', update);
       update();
+
+      // Click-to-zoom: tapping a screen opens an immersive full-screen view.
+      var lb = document.getElementById('crLightbox');
+      var lbImg = document.getElementById('crLightboxImg');
+      var lbClose = document.getElementById('crLightboxClose');
+      if (lb && lbImg) {
+        var openLb = function (src, alt) {
+          lbImg.src = src; lbImg.alt = alt || '';
+          lb.hidden = false; lb.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+        };
+        var closeLb = function () {
+          lb.hidden = true; lb.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        };
+        Array.prototype.forEach.call(g.querySelectorAll('img'), function (im) {
+          im.addEventListener('click', function () { openLb(im.currentSrc || im.src, im.alt); });
+        });
+        if (lbClose) lbClose.addEventListener('click', closeLb);
+        lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+      }
     })();
   </script>
 </body>
