@@ -102,3 +102,39 @@ export function classifyAllowanceError(payload) {
     internal: !correctable,
   };
 }
+
+// ── Custom (vanity) promo codes ───────────────────────────────────────────────
+// An admin can create a chosen code string (e.g. NISHIYOGA6) instead of an
+// auto-generated one. This MIRRORS the server's custom_code.ts normalizeCustomCode
+// byte-for-byte in rules, so the client hint and the server's decision never
+// diverge; the server re-validates and remains the source of truth.
+
+// The app's own redeem screen rejects codes shorter than 6 characters
+// (foil lib/screens/promo_code_screen.dart), so a shorter code would redeem on
+// the web but fail in the app. Keep the floor at 6 to stay valid everywhere.
+export const CUSTOM_CODE_MIN = 6;
+export const CUSTOM_CODE_MAX = 20;
+
+// Canonical form used for storage AND the uniqueness check — the exact key the
+// DB's canonical unique index is built on (upper(btrim(code))).
+export function canonicalCode(code) {
+  return String(code == null ? "" : code).trim().toUpperCase();
+}
+
+// Validate + canonicalize a chosen code. Non-string input is refused WITHOUT
+// string-coercion, so it can never become a valid-looking "NULL"/"UNDEFINED".
+export function normalizeCustomCode(raw) {
+  if (typeof raw !== "string") return { ok: false, message: "Enter a code." };
+  const code = raw.trim().toUpperCase();
+  if (code === "") return { ok: false, message: "Enter a code." };
+  if (!/^[A-Z0-9]+$/.test(code)) {
+    return { ok: false, message: "Use letters and numbers only — no spaces or symbols." };
+  }
+  if (code.length < CUSTOM_CODE_MIN || code.length > CUSTOM_CODE_MAX) {
+    return {
+      ok: false,
+      message: `Code must be ${CUSTOM_CODE_MIN}–${CUSTOM_CODE_MAX} letters or numbers.`,
+    };
+  }
+  return { ok: true, code };
+}

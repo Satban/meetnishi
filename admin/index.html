@@ -684,8 +684,25 @@
       <h3>Generate Promo Codes</h3>
       <form id="create-form">
         <div class="form-group">
+          <label>Code type</label>
+          <div style="display: flex; gap: 20px; margin-top: 4px;">
+            <label style="font-weight: 400; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="code-type" value="auto" checked onchange="onCodeTypeChange()"> Auto-generate
+            </label>
+            <label style="font-weight: 400; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="radio" name="code-type" value="custom" onchange="onCodeTypeChange()"> Custom code
+            </label>
+          </div>
+        </div>
+        <div class="form-group" id="group-custom-code" style="display: none;">
+          <label for="create-custom-code">Custom code</label>
+          <input type="text" id="create-custom-code" maxlength="20" placeholder="e.g. NISHIYOGA6"
+                 autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="onCustomCodeInput()">
+          <p class="help-text" id="create-code-hint">6–20 letters or numbers. Stored and redeemed uppercase (users can type any case).</p>
+        </div>
+        <div class="form-group" id="group-count">
           <label for="create-count">Number of Codes</label>
-          <input type="number" id="create-count" min="1" max="100" value="1" required>
+          <input type="number" id="create-count" min="1" max="100" value="1">
         </div>
         <div class="form-group">
           <label for="create-duration">Duration (months)</label>
@@ -718,7 +735,7 @@
           <label for="create-notes">Notes (optional)</label>
           <input type="text" id="create-notes" placeholder="e.g., For TikTok creators">
         </div>
-        <div class="form-group">
+        <div class="form-group" id="group-prefix">
           <label for="create-prefix">Code Prefix</label>
           <input type="text" id="create-prefix" value="NISHI" maxlength="6" placeholder="NISHI">
         </div>
@@ -1250,12 +1267,65 @@
     function showCreateModal() {
       document.getElementById('create-modal').style.display = 'flex';
       document.getElementById('create-error').style.display = 'none';
+      onCodeTypeChange(); // sync field visibility + button state to the current selection
     }
 
     function hideCreateModal() {
       document.getElementById('create-modal').style.display = 'none';
-      document.getElementById('create-form').reset();
+      document.getElementById('create-form').reset();      // restores the "auto" radio default
       document.getElementById('create-prefix').value = 'NISHI';
+      document.getElementById('create-custom-code').value = '';
+      onCodeTypeChange(); // re-sync groups + re-enable the button after reset
+    }
+
+    function isCustomCodeSelected() {
+      const sel = document.querySelector('input[name="code-type"]:checked');
+      return !!sel && sel.value === 'custom';
+    }
+
+    function setGenerateEnabled(enabled) {
+      const btn = document.querySelector('#create-form button[type="submit"]');
+      if (btn) btn.disabled = !enabled;
+    }
+
+    // Toggle between auto-generate and custom-code modes: show only the relevant
+    // fields. A custom code is exactly one code, so Count + Prefix are hidden.
+    function onCodeTypeChange() {
+      const custom = isCustomCodeSelected();
+      document.getElementById('group-custom-code').style.display = custom ? 'block' : 'none';
+      document.getElementById('group-count').style.display = custom ? 'none' : 'block';
+      document.getElementById('group-prefix').style.display = custom ? 'none' : 'block';
+      if (custom) onCustomCodeInput();   // validate the (possibly empty) field now
+      else setGenerateEnabled(true);     // auto-generate is always submittable
+    }
+
+    // Live-validate the custom code via the shared helper, mirroring the server.
+    // Auto-uppercases as typed; the button is disabled until the code is valid.
+    function onCustomCodeInput() {
+      const PA = window.PromoAllowance;
+      const input = document.getElementById('create-custom-code');
+      const up = input.value.toUpperCase();
+      if (up !== input.value) input.value = up;   // store/display uppercase (any case redeems)
+      const hint = document.getElementById('create-code-hint');
+      const DEFAULT_HINT = '6–20 letters or numbers. Stored and redeemed uppercase (users can type any case).';
+
+      if (!PA) { hint.textContent = DEFAULT_HINT; setGenerateEnabled(false); return; }
+      if (input.value.trim() === '') {
+        hint.textContent = DEFAULT_HINT;
+        hint.style.color = '';
+        setGenerateEnabled(false);
+        return;
+      }
+      const norm = PA.normalizeCustomCode(input.value);
+      if (norm.ok) {
+        hint.textContent = `Will create: ${norm.code}`;
+        hint.style.color = '';
+        setGenerateEnabled(true);
+      } else {
+        hint.textContent = norm.message;
+        hint.style.color = '#c0392b';
+        setGenerateEnabled(false);
+      }
     }
 
     // Create codes
@@ -1264,32 +1334,46 @@
       const errorEl = document.getElementById('create-error');
       errorEl.style.display = 'none';
 
-      const count = parseInt(document.getElementById('create-count').value);
+      const custom = isCustomCodeSelected();
       const duration_months = parseInt(document.getElementById('create-duration').value);
       const maxUsesVal = document.getElementById('create-max-uses').value;
       const max_uses = maxUsesVal === '' ? null : parseInt(maxUsesVal);
       const campaign = document.getElementById('create-campaign').value || null;
       const notes = document.getElementById('create-notes').value || null;
-      const prefix = document.getElementById('create-prefix').value || 'NISHI';
       const expiresInput = document.getElementById('create-expires').value;
       const code_expires_at = expiresInput ? new Date(expiresInput).toISOString() : null;
 
+      let payload;
+      if (custom) {
+        const PA = window.PromoAllowance;
+        const norm = PA
+          ? PA.normalizeCustomCode(document.getElementById('create-custom-code').value)
+          : { ok: false, message: 'Still loading, please try again in a moment.' };
+        if (!norm.ok) {
+          errorEl.textContent = norm.message;
+          errorEl.style.display = 'block';
+          return;
+        }
+        payload = { code: norm.code, duration_months, max_uses, campaign, notes, code_expires_at };
+      } else {
+        const count = parseInt(document.getElementById('create-count').value);
+        const prefix = document.getElementById('create-prefix').value || 'NISHI';
+        payload = { count, duration_months, max_uses, campaign, notes, prefix, code_expires_at };
+      }
+
       try {
-        const data = await apiCall('create', 'POST', {
-          count,
-          duration_months,
-          max_uses,
-          campaign,
-          notes,
-          prefix,
-          code_expires_at
-        });
+        const data = await apiCall('create', 'POST', payload);
 
         hideCreateModal();
         loadCodes();
         loadCampaigns();
 
-        alert(`Successfully created ${data.count} promo code${data.count > 1 ? 's' : ''}`);
+        const createdCode = data.codes && data.codes[0] && data.codes[0].code;
+        if (custom && createdCode) {
+          alert(`Created code ${createdCode}`);
+        } else {
+          alert(`Successfully created ${data.count} promo code${data.count > 1 ? 's' : ''}`);
+        }
       } catch (error) {
         errorEl.textContent = error.message;
         errorEl.style.display = 'block';
