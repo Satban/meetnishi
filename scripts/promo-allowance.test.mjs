@@ -9,6 +9,10 @@ import {
   parseAllowance,
   buildUpdateRequest,
   classifyAllowanceError,
+  normalizeCustomCode,
+  canonicalCode,
+  CUSTOM_CODE_MIN,
+  CUSTOM_CODE_MAX,
 } from "./promo-allowance.js";
 
 const GENERIC = "Could not save the new allowance. Please try again.";
@@ -179,3 +183,69 @@ test("an empty or non-string server message on a correctable code falls back to 
 //  - drop code_not_found from RELOAD             -> internal reload case red
 //  - correctable returns error for empty string  -> empty-message fallback red
 //  - buildUpdateRequest omits key / sends string -> wire-body tests red
+
+// ---- normalizeCustomCode: MIRRORS the server's custom_code.ts rules ----------
+// These must stay identical to the deno tests in
+// foil/supabase/functions/admin-promo-codes/custom_code.test.ts so the client
+// hint and the server decision never diverge.
+
+test("custom code: lowercases + trims to canonical form", () => {
+  const r = normalizeCustomCode("  NishiYoga6 ");
+  assert.equal(r.ok, true);
+  assert.equal(r.code, "NISHIYOGA6");
+});
+
+test("custom code: normalization is idempotent", () => {
+  const once = normalizeCustomCode("NishiYoga6");
+  const twice = normalizeCustomCode(once.code);
+  assert.equal(twice.ok, true);
+  assert.equal(twice.code, once.code);
+});
+
+test("custom code: accepts the min and max lengths", () => {
+  assert.equal(normalizeCustomCode("A".repeat(CUSTOM_CODE_MIN)).ok, true);
+  assert.equal(normalizeCustomCode("A".repeat(CUSTOM_CODE_MAX)).ok, true);
+});
+
+test("custom code: rejects below the 6-char app floor", () => {
+  const r = normalizeCustomCode("ABC12"); // 5 chars
+  assert.equal(r.ok, false);
+  assert.ok(r.message.includes(String(CUSTOM_CODE_MIN)));
+});
+
+test("custom code: rejects above the max length", () => {
+  assert.equal(normalizeCustomCode("A".repeat(CUSTOM_CODE_MAX + 1)).ok, false);
+});
+
+test("custom code: rejects spaces, hyphens and symbols", () => {
+  for (const bad of ["NISHI YOGA", "NISHI-YOGA", "NISHI_YOGA", "NISHI!YOGA"]) {
+    const r = normalizeCustomCode(bad);
+    assert.equal(r.ok, false);
+    assert.ok(/letters and numbers/i.test(r.message));
+  }
+});
+
+test("custom code: empty / whitespace-only is refused", () => {
+  for (const bad of ["", "   ", "\t"]) {
+    assert.equal(normalizeCustomCode(bad).ok, false);
+  }
+});
+
+test("custom code: non-string is refused WITHOUT coercion (no NULL/UNDEFINED codes)", () => {
+  for (const bad of [null, undefined, 123, {}, []]) {
+    const r = normalizeCustomCode(bad);
+    assert.equal(r.ok, false);
+    assert.ok(!/NULL|UNDEFINED|123/.test(r.message));
+  }
+});
+
+test("canonicalCode: matches the DB index key upper(btrim(code))", () => {
+  assert.equal(canonicalCode("  nishiYoga6 "), "NISHIYOGA6");
+  assert.equal(canonicalCode(null), "");
+});
+
+// Mutation notes (custom codes):
+//  - regex allow lowercase (/i)           -> canonical-form test red
+//  - drop the length guard                -> min/max tests red
+//  - String()-coerce non-string before    -> non-string "no coercion" test red
+//    the typeof check
