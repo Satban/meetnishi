@@ -1,322 +1,297 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <title>Redeem Premium · Nishi</title>
-  <meta name="description" content="Redeem your Nishi Premium promo code">
-  <link rel="icon" type="image/png" href="/assets/favicon.png">
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+---
+layout: default
+title: Redeem Premium
+description: Redeem your Nishi Premium promo code
+---
+{% raw %}
+<style>
+  /* Redeem — scoped to .redeem-main so it reuses the site's tokens/fonts
+     (navy + flame, Newsreader/Archivo, near-square, hairline rules) without
+     colliding with shared rules. All element IDs, the .state/.active toggle,
+     and the redemption script are unchanged from the original page. */
+  .redeem-main {
+    background: var(--bg-warm);
+    min-height: calc(100vh - var(--nav-height) - 1px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg) var(--space-sm) var(--space-xl);
+  }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-      background: linear-gradient(135deg, #DD6C59 0%, #C75A48 100%);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      color: #333;
-    }
+  .redeem-main .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 44px 36px;
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+  }
 
-    .card {
-      background: white;
-      border-radius: 20px;
-      padding: 40px;
-      width: 100%;
-      max-width: 420px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      text-align: center;
-    }
+  .redeem-main h1 {
+    font-size: 30px;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+    margin-bottom: 10px;
+  }
 
-    .logo {
-      height: 36px;
-      width: auto;
-      margin-bottom: 18px;
-      border-radius: 18px;
-    }
+  .redeem-main .subtitle {
+    font-size: 15.5px;
+    color: var(--text-soft);
+    line-height: 1.55;
+    margin-bottom: 28px;
+  }
 
-    h1 {
-      font-size: 24px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #333;
-    }
+  /* Validated code — flame is permitted on large display type; text uses the
+     AA-safe --accent-dark on the flame tint. */
+  .redeem-main .code-display {
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-soft);
+    border-radius: var(--radius);
+    padding: 16px;
+    font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+    word-break: break-all;
+  }
 
-    .subtitle {
-      font-size: 16px;
-      color: #666;
-      margin-bottom: 24px;
-    }
+  .redeem-main .duration-badge {
+    display: inline-block;
+    background: var(--accent-tint);
+    color: var(--accent-dark);
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin-bottom: 28px;
+  }
 
-    .code-display {
-      background: #fff8f3;
-      border: 2px solid #DD6C59;
-      border-radius: 12px;
-      padding: 16px;
-      font-family: monospace;
-      font-size: 24px;
-      font-weight: 700;
-      color: #DD6C59;
-      margin-bottom: 16px;
-      letter-spacing: 2px;
-    }
+  .redeem-main .form-group {
+    margin-bottom: 16px;
+    text-align: left;
+  }
 
-    .duration-badge {
-      display: inline-block;
-      background: #4A7C59;
-      color: white;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 24px;
-    }
+  .redeem-main .form-group label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
 
-    .form-group {
-      margin-bottom: 16px;
-      text-align: left;
-    }
+  .redeem-main .form-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    font-size: 16px;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color var(--duration-fast) var(--ease);
+  }
 
-    .form-group label {
-      display: block;
-      font-size: 14px;
-      font-weight: 500;
-      margin-bottom: 6px;
-      color: #333;
-    }
+  .redeem-main .form-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
 
-    .form-group input {
-      width: 100%;
-      padding: 14px 16px;
-      border: 2px solid #ddd;
-      border-radius: 12px;
-      font-size: 16px;
-      transition: border-color 0.2s;
-    }
+  .redeem-main .help-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
 
-    .form-group input:focus {
-      outline: none;
-      border-color: #DD6C59;
-    }
+  /* Primary action — the site's navy button convention (uppercase, tracked,
+     near-square). White-on-flame fails AA, so primary is navy, as on the rest
+     of the site. white-space:normal lets the longer labels wrap in the card. */
+  .redeem-main .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 14px 24px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    white-space: normal;
+    text-align: center;
+    background: var(--text);
+    color: #fff;
+    border: 1px solid var(--text);
+    border-radius: var(--radius-sm);
+    transition: all var(--duration-fast) var(--ease);
+  }
 
-    .help-text {
-      font-size: 13px;
-      color: #888;
-      margin-top: 8px;
-    }
+  .redeem-main .btn-primary:hover {
+    background: transparent;
+    color: var(--text);
+  }
 
-    button {
-      width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+  .redeem-main .btn-primary:disabled {
+    background: var(--border-strong);
+    border-color: var(--border-strong);
+    color: #fff;
+    cursor: not-allowed;
+  }
 
-    .btn-primary {
-      background: #DD6C59;
-      color: white;
-    }
+  .redeem-main .error-message {
+    background: #FBEDEC;
+    border: 1px solid #F0C9C6;
+    color: var(--error);
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
 
-    .btn-primary:hover {
-      background: #b34a00;
-      transform: translateY(-1px);
-    }
+  /* States */
+  .redeem-main .state { display: none; }
+  .redeem-main .state.active { display: block; }
 
-    .btn-primary:disabled {
-      background: #ccc;
-      cursor: not-allowed;
-      transform: none;
-    }
+  /* Loading spinner */
+  .redeem-main .spinner {
+    width: 44px;
+    height: 44px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: redeem-spin 0.9s linear infinite;
+    margin: 24px auto 6px;
+  }
 
-    .error-message {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #dc2626;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      margin-bottom: 16px;
-    }
+  @keyframes redeem-spin {
+    to { transform: rotate(360deg); }
+  }
 
-    /* States */
-    .state {
-      display: none;
-    }
+  /* Status icons — flame for success (a permitted fill), red for errors */
+  .redeem-main .success-icon,
+  .redeem-main .error-icon {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
 
-    .state.active {
-      display: block;
-    }
+  .redeem-main .success-icon { background: var(--accent); }
+  .redeem-main .error-icon { background: var(--error); }
 
-    /* Loading spinner */
-    .spinner {
-      width: 48px;
-      height: 48px;
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid #DD6C59;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 20px auto;
-    }
+  .redeem-main .success-icon svg,
+  .redeem-main .error-icon svg {
+    width: 34px;
+    height: 34px;
+    fill: #fff;
+  }
 
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
+  .redeem-main .success-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 26px;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
 
-    /* Success state */
-    .success-icon {
-      width: 80px;
-      height: 80px;
-      background: #4A7C59;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 20px;
-    }
+  .redeem-main .success-message {
+    color: var(--text-soft);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
 
-    .success-icon svg {
-      width: 40px;
-      height: 40px;
-      fill: white;
-    }
+  /* App-store + OAuth buttons keep their platform identity, aligned to the
+     near-square radius and restrained motion of the rest of the site. */
+  .redeem-main .app-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  }
 
-    .success-title {
-      font-size: 24px;
-      font-weight: 700;
-      color: #333;
-      margin-bottom: 12px;
-    }
+  .redeem-main .app-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 13px 20px;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 15px;
+    border: 1px solid transparent;
+    transition: opacity var(--duration-fast) var(--ease);
+    cursor: pointer;
+  }
 
-    .success-message {
-      color: #666;
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }
+  .redeem-main .app-button:hover {
+    opacity: 0.9;
+  }
 
-    .app-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 20px;
-    }
+  .redeem-main .app-button svg {
+    width: 22px;
+    height: 22px;
+  }
 
-    .app-button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 14px 20px;
-      border-radius: 12px;
-      text-decoration: none;
-      font-weight: 600;
-      transition: all 0.2s;
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-    }
+  .redeem-main .app-button.ios { background: #000; color: #fff; }
+  .redeem-main .app-button.android { background: var(--bg-dark); color: #fff; }
 
-    .app-button.ios {
-      background: #000;
-      color: white;
-    }
+  /* Sign-in buttons (signed-out activation) */
+  .redeem-main .signin-apple { background: #000; color: #fff; }
+  .redeem-main .signin-google {
+    background: #fff;
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
 
-    .app-button.android {
-      background: #3ddc84;
-      color: #000;
-    }
+  .redeem-main .account-link,
+  .redeem-main .enter-code-link {
+    display: inline-block;
+    margin-top: 18px;
+    color: var(--accent-dark);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
 
-    .app-button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
+  .redeem-main .account-link:hover,
+  .redeem-main .enter-code-link:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
 
-    .app-button svg {
-      width: 24px;
-      height: 24px;
-    }
+  @media (max-width: 480px) {
+    .redeem-main { padding: var(--space-md) 14px var(--space-lg); }
+    .redeem-main .card { padding: 34px 22px; }
+  }
+</style>
 
-    /* Sign-in buttons (signed-out activation) */
-    .signin-apple {
-      background: #000;
-      color: #fff;
-    }
-
-    .signin-google {
-      background: #fff;
-      color: #333;
-      border: 2px solid #ddd;
-    }
-
-    .account-link {
-      display: inline-block;
-      margin-top: 18px;
-      color: #DD6C59;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .account-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Error states */
-    .error-icon {
-      width: 80px;
-      height: 80px;
-      background: #dc2626;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 20px;
-    }
-
-    .error-icon svg {
-      width: 40px;
-      height: 40px;
-      fill: white;
-    }
-
-    /* Manual code entry */
-    .enter-code-link {
-      color: #DD6C59;
-      text-decoration: none;
-      font-size: 14px;
-      margin-top: 16px;
-      display: inline-block;
-    }
-
-    .enter-code-link:hover {
-      text-decoration: underline;
-    }
-  </style>
-</head>
-<body>
+<main class="redeem-main">
   <div class="card">
     <!-- Loading State -->
     <div id="state-loading" class="state active">
-      <img src="/assets/nishi_logo.png" alt="Nishi" class="logo">
-      <h1>Validating code…</h1>
+      <h1>Validating code&hellip;</h1>
       <div class="spinner"></div>
     </div>
 
     <!-- Enter Code State (when no code in URL) -->
     <div id="state-enter-code" class="state">
-      <img src="/assets/nishi_logo.png" alt="Nishi" class="logo">
       <h1>Redeem Premium</h1>
       <p class="subtitle">Enter your promo code to claim free Premium access</p>
 
@@ -324,7 +299,7 @@
         <div class="form-group">
           <label for="promo-code">Promo Code</label>
           <input type="text" id="promo-code" placeholder="e.g., NISHI123ABC" required
-                 style="text-transform: uppercase; letter-spacing: 2px; font-family: monospace;">
+                 style="text-transform: uppercase; letter-spacing: 2px; font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;">
         </div>
         <div id="code-error" class="error-message" style="display: none;"></div>
         <button type="submit" class="btn-primary" id="validate-btn">Continue</button>
@@ -333,7 +308,6 @@
 
     <!-- Valid Code - Activate State (signed-in one-tap OR sign-in-to-activate) -->
     <div id="state-activate" class="state">
-      <img src="/assets/nishi_logo.png" alt="Nishi" class="logo">
       <h1>Claim your Premium</h1>
 
       <div class="code-display" id="display-code">-</div>
@@ -365,8 +339,7 @@
 
     <!-- Activating State -->
     <div id="state-activating" class="state">
-      <img src="/assets/nishi_logo.png" alt="Nishi" class="logo">
-      <h1>Activating your Premium…</h1>
+      <h1>Activating your Premium&hellip;</h1>
       <div class="spinner"></div>
     </div>
 
@@ -441,194 +414,195 @@
       <button class="btn-primary" onclick="showEnterCode()">Try Another Code</button>
     </div>
   </div>
+</main>
 
-  <!-- Supabase + shared auth module (sessions, OAuth, authenticated RPC) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="/scripts/config.js"></script>
-  <script src="/scripts/auth.js"></script>
-  <script type="module">
-    import * as RedeemClassify from "/scripts/redeem-classify.js";
-    window.RedeemClassify = RedeemClassify;
-  </script>
-  <script>
-    (function () {
-      'use strict';
+<!-- Supabase + shared auth module (sessions, OAuth, authenticated RPC) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/scripts/config.js"></script>
+<script src="/scripts/auth.js"></script>
+<script type="module">
+  import * as RedeemClassify from "/scripts/redeem-classify.js";
+  window.RedeemClassify = RedeemClassify;
+</script>
+<script>
+  (function () {
+    'use strict';
 
-      // Redemption is IDENTITY-based: redeem_promo_code binds the code straight
-      // to the signed-in user's user_id. No email is ever typed or matched, so
-      // Apple "Hide My Email" relay addresses can't break activation (the old
-      // email-reservation flow could never work for concealed emails).
-      //
-      // Signed in  -> one tap: redeem_promo_code(code, uid), activate inline.
-      // Signed out -> stash the code, sign in via OAuth; the user lands on
-      //               account.html where auth.js#redeemPendingCode finishes it.
+    // Redemption is IDENTITY-based: redeem_promo_code binds the code straight
+    // to the signed-in user's user_id. No email is ever typed or matched, so
+    // Apple "Hide My Email" relay addresses can't break activation (the old
+    // email-reservation flow could never work for concealed emails).
+    //
+    // Signed in  -> one tap: redeem_promo_code(code, uid), activate inline.
+    // Signed out -> stash the code, sign in via OAuth; the user lands on
+    //               account.html where auth.js#redeemPendingCode finishes it.
 
-      let currentCode = null;
-      let codeDuration = null;
-      let codeEndsAt = null;   // Nexus seat codes run to a contract end date
-      function endText(iso) {
-        const d = new Date(iso);
-        if (!Number.isFinite(d.getTime())) return '';
-        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-      }
+    let currentCode = null;
+    let codeDuration = null;
+    let codeEndsAt = null;   // Nexus seat codes run to a contract end date
+    function endText(iso) {
+      const d = new Date(iso);
+      if (!Number.isFinite(d.getTime())) return '';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    }
 
-      function ready() {
-        return window.NishiAuth && window.NishiAuth.client;
-      }
+    function ready() {
+      return window.NishiAuth && window.NishiAuth.client;
+    }
 
-      function showState(id) {
-        document.querySelectorAll('.state').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-      }
+    function showState(id) {
+      document.querySelectorAll('.state').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
 
-      function durationText(m) {
-        return `${m} month${m > 1 ? 's' : ''}`;
-      }
+    function durationText(m) {
+      return `${m} month${m > 1 ? 's' : ''}`;
+    }
 
-      window.showEnterCode = function () {
-        currentCode = null;
-        codeDuration = null;
-        const input = document.getElementById('promo-code');
-        if (input) input.value = '';
-        const err = document.getElementById('code-error');
-        if (err) err.style.display = 'none';
-        const url = new URL(window.location);
-        url.searchParams.delete('code');
-        window.history.replaceState({}, '', url);
-        showState('state-enter-code');
-      };
+    window.showEnterCode = function () {
+      currentCode = null;
+      codeDuration = null;
+      const input = document.getElementById('promo-code');
+      if (input) input.value = '';
+      const err = document.getElementById('code-error');
+      if (err) err.style.display = 'none';
+      const url = new URL(window.location);
+      url.searchParams.delete('code');
+      window.history.replaceState({}, '', url);
+      showState('state-enter-code');
+    };
 
-      async function validateCode(code) {
-        showState('state-loading');
-        try {
-          const { data, error } = await window.NishiAuth.client
-            .rpc('validate_promo_code', { p_code: code.trim().toUpperCase() });
-          if (error) throw error;
+    async function validateCode(code) {
+      showState('state-loading');
+      try {
+        const { data, error } = await window.NishiAuth.client
+          .rpc('validate_promo_code', { p_code: code.trim().toUpperCase() });
+        if (error) throw error;
 
-          if (!data.valid) {
-            if (data.error_type === 'expired') showState('state-expired');
-            else if (data.error_type === 'exhausted') showState('state-exhausted');
-            else showState('state-invalid');
-            return;
-          }
-
-          currentCode = code.trim().toUpperCase();
-          codeDuration = data.duration_months;
-          codeEndsAt = data.access_ends_at || null;
-          document.getElementById('display-code').textContent = currentCode;
-          document.getElementById('display-duration').textContent = codeEndsAt
-            ? `FREE Premium until ${endText(codeEndsAt)}`
-            : `${durationText(codeDuration)} FREE Premium`;
-
-          // Signed in? Offer one-tap activate. Otherwise, prompt sign-in.
-          const session = await window.NishiAuth.getSession();
-          if (session && session.user) {
-            document.getElementById('activate-signedin').style.display = 'block';
-            document.getElementById('activate-signedout').style.display = 'none';
-          } else {
-            document.getElementById('activate-signedin').style.display = 'none';
-            document.getElementById('activate-signedout').style.display = 'block';
-          }
-          showState('state-activate');
-        } catch (err) {
-          console.error('Validation error:', err);
-          document.getElementById('invalid-message').textContent =
-            'An error occurred while validating the code. Please try again.';
-          showState('state-invalid');
-        }
-      }
-
-      async function activate() {
-        const session = await window.NishiAuth.getSession();
-        if (!session || !session.user) {
-          // Session expired between load and tap; fall back to sign-in.
-          document.getElementById('activate-signedin').style.display = 'none';
-          document.getElementById('activate-signedout').style.display = 'block';
+        if (!data.valid) {
+          if (data.error_type === 'expired') showState('state-expired');
+          else if (data.error_type === 'exhausted') showState('state-exhausted');
+          else showState('state-invalid');
           return;
         }
-        showState('state-activating');
-        try {
-          const { data, error } = await window.NishiAuth.client
-            .rpc('redeem_promo_code', { p_code: currentCode, p_user_id: session.user.id });
-          if (error) throw error;
 
-          // Success is success === true ONLY. The cross-account email block's text contains
-          // "already redeemed" but grants nothing (scripts/redeem-classify.js, tested).
-          const kind = window.RedeemClassify
-            ? window.RedeemClassify.classifyRedeem(data)
-            : (data && data.success === true ? 'success' : 'invalid');
-          if (kind === 'success') {
-            const isSeat = !!codeEndsAt || data.duration_months === null;
-            finishSuccess(isSeat ? null : (data.duration_months || codeDuration), data.premium_until || codeEndsAt);
-          } else if (kind === 'other_account') {
-            showState('state-other-account');
-          } else if (kind === 'expired') {
-            showState('state-expired');
-          } else if (kind === 'exhausted') {
-            showState('state-exhausted');
-          } else if (kind === 'signed_out') {
-            document.getElementById('activate-signedin').style.display = 'none';
-            document.getElementById('activate-signedout').style.display = 'block';
-            showState('state-activate');
-          } else {
-            document.getElementById('invalid-message').textContent =
-              (data && data.error) || 'Could not activate this code.';
-            showState('state-invalid');
-          }
-        } catch (err) {
-          console.error('Activation error:', err);
-          document.getElementById('invalid-message').textContent =
-            'An error occurred while activating. Please try again.';
-          showState('state-invalid');
+        currentCode = code.trim().toUpperCase();
+        codeDuration = data.duration_months;
+        codeEndsAt = data.access_ends_at || null;
+        document.getElementById('display-code').textContent = currentCode;
+        document.getElementById('display-duration').textContent = codeEndsAt
+          ? `FREE Premium until ${endText(codeEndsAt)}`
+          : `${durationText(codeDuration)} FREE Premium`;
+
+        // Signed in? Offer one-tap activate. Otherwise, prompt sign-in.
+        const session = await window.NishiAuth.getSession();
+        if (session && session.user) {
+          document.getElementById('activate-signedin').style.display = 'block';
+          document.getElementById('activate-signedout').style.display = 'none';
+        } else {
+          document.getElementById('activate-signedin').style.display = 'none';
+          document.getElementById('activate-signedout').style.display = 'block';
         }
+        showState('state-activate');
+      } catch (err) {
+        console.error('Validation error:', err);
+        document.getElementById('invalid-message').textContent =
+          'An error occurred while validating the code. Please try again.';
+        showState('state-invalid');
       }
+    }
 
-      function finishSuccess(months, untilIso) {
-        // Seat codes return duration_months: null and a contract end date.
-        document.getElementById('success-lead').textContent = (!months && untilIso)
-          ? `Your Premium is now active until ${endText(untilIso)}.`
-          : `Your ${durationText(months)} of Premium is now active.`;
-        showState('state-success');
+    async function activate() {
+      const session = await window.NishiAuth.getSession();
+      if (!session || !session.user) {
+        // Session expired between load and tap; fall back to sign-in.
+        document.getElementById('activate-signedin').style.display = 'none';
+        document.getElementById('activate-signedout').style.display = 'block';
+        return;
       }
+      showState('state-activating');
+      try {
+        const { data, error } = await window.NishiAuth.client
+          .rpc('redeem_promo_code', { p_code: currentCode, p_user_id: session.user.id });
+        if (error) throw error;
 
-
-      function stashAndSignIn(provider) {
-        try { localStorage.setItem('nishi_pending_redeem', currentCode); } catch (_) {}
-        if (provider === 'apple') window.NishiAuth.signInWithApple();
-        else window.NishiAuth.signInWithGoogle();
-      }
-
-      function boot() {
-        if (!ready()) { setTimeout(boot, 100); return; }
-
-        document.getElementById('activate-btn').addEventListener('click', activate);
-        document.getElementById('other-account-btn').addEventListener('click', async () => {
-          // Raw client: NishiAuth.signOut() would also redirect to the homepage.
-          try { await window.NishiAuth.client.auth.signOut(); } catch (_) {}
+        // Success is success === true ONLY. The cross-account email block's text contains
+        // "already redeemed" but grants nothing (scripts/redeem-classify.js, tested).
+        const kind = window.RedeemClassify
+          ? window.RedeemClassify.classifyRedeem(data)
+          : (data && data.success === true ? 'success' : 'invalid');
+        if (kind === 'success') {
+          const isSeat = !!codeEndsAt || data.duration_months === null;
+          finishSuccess(isSeat ? null : (data.duration_months || codeDuration), data.premium_until || codeEndsAt);
+        } else if (kind === 'other_account') {
+          showState('state-other-account');
+        } else if (kind === 'expired') {
+          showState('state-expired');
+        } else if (kind === 'exhausted') {
+          showState('state-exhausted');
+        } else if (kind === 'signed_out') {
           document.getElementById('activate-signedin').style.display = 'none';
           document.getElementById('activate-signedout').style.display = 'block';
           showState('state-activate');
-        });
-        document.getElementById('signin-apple').addEventListener('click', () => stashAndSignIn('apple'));
-        document.getElementById('signin-google').addEventListener('click', () => stashAndSignIn('google'));
-
-        document.getElementById('code-form').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const code = document.getElementById('promo-code').value;
-          if (!code) return;
-          const url = new URL(window.location);
-          url.searchParams.set('code', code.toUpperCase());
-          window.history.replaceState({}, '', url);
-          await validateCode(code);
-        });
-
-        const code = new URLSearchParams(window.location.search).get('code');
-        if (code) validateCode(code);
-        else showState('state-enter-code');
+        } else {
+          document.getElementById('invalid-message').textContent =
+            (data && data.error) || 'Could not activate this code.';
+          showState('state-invalid');
+        }
+      } catch (err) {
+        console.error('Activation error:', err);
+        document.getElementById('invalid-message').textContent =
+          'An error occurred while activating. Please try again.';
+        showState('state-invalid');
       }
+    }
 
-      document.addEventListener('DOMContentLoaded', boot);
-    })();
-  </script>
-</body>
-</html>
+    function finishSuccess(months, untilIso) {
+      // Seat codes return duration_months: null and a contract end date.
+      document.getElementById('success-lead').textContent = (!months && untilIso)
+        ? `Your Premium is now active until ${endText(untilIso)}.`
+        : `Your ${durationText(months)} of Premium is now active.`;
+      showState('state-success');
+    }
+
+
+    function stashAndSignIn(provider) {
+      try { localStorage.setItem('nishi_pending_redeem', currentCode); } catch (_) {}
+      if (provider === 'apple') window.NishiAuth.signInWithApple();
+      else window.NishiAuth.signInWithGoogle();
+    }
+
+    function boot() {
+      if (!ready()) { setTimeout(boot, 100); return; }
+
+      document.getElementById('activate-btn').addEventListener('click', activate);
+      document.getElementById('other-account-btn').addEventListener('click', async () => {
+        // Raw client: NishiAuth.signOut() would also redirect to the homepage.
+        try { await window.NishiAuth.client.auth.signOut(); } catch (_) {}
+        document.getElementById('activate-signedin').style.display = 'none';
+        document.getElementById('activate-signedout').style.display = 'block';
+        showState('state-activate');
+      });
+      document.getElementById('signin-apple').addEventListener('click', () => stashAndSignIn('apple'));
+      document.getElementById('signin-google').addEventListener('click', () => stashAndSignIn('google'));
+
+      document.getElementById('code-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('promo-code').value;
+        if (!code) return;
+        const url = new URL(window.location);
+        url.searchParams.set('code', code.toUpperCase());
+        window.history.replaceState({}, '', url);
+        await validateCode(code);
+      });
+
+      const code = new URLSearchParams(window.location.search).get('code');
+      if (code) validateCode(code);
+      else showState('state-enter-code');
+    }
+
+    document.addEventListener('DOMContentLoaded', boot);
+  })();
+</script>
+{% endraw %}
+</content>
