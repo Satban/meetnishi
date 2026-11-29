@@ -15,7 +15,18 @@
     (function () {
       var target = {{ page.redirect_to | jsonify }};
       if (typeof target !== "string" || !/^\/(?!\/)/.test(target)) target = "/";
-      location.replace(target + location.search + location.hash);
+      // Carry any incoming query (e.g. a ?utm_source= a scanner or social app
+      // appended) through to the target. The target is a fixed site path from
+      // front matter and may already carry its own query, like /redeem?code=X.
+      // Blindly appending "?utm=Y" would make /redeem?code=X?utm=Y, which the
+      // redeem page reads whole as the code — so when the target already has a
+      // query we join the incoming one with "&" instead. The target's own params
+      // come FIRST, so they win on any duplicate key (the query parser keeps the
+      // first value). This is plain string work: the destination path still comes
+      // ONLY from front matter, never from the URL — no open redirect.
+      var extra = location.search;
+      if (extra) extra = target.indexOf("?") === -1 ? extra : "&" + extra.slice(1);
+      location.replace(target + extra + location.hash);
     })();
   </script>
   {% if page.redirect_to %}<meta http-equiv="refresh" content="0; url={{ page.redirect_to }}">{% endif %}

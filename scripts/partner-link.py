@@ -59,6 +59,10 @@ def main() -> None:
 
     slug = args.slug.strip().lower()
     code = args.code.strip().upper()
+    # Collapse any line breaks / control chars in --name: it is written into a
+    # front-matter comment, and an embedded newline could escape the comment and
+    # inject YAML (e.g. a conflicting `permalink:`) into the generated page.
+    name = re.sub(r"[\x00-\x1f\x7f]", " ", args.name).strip()
 
     if not SLUG_RE.match(slug):
         die(f"slug {slug!r} must be 2–40 chars of a-z, 0-9, hyphen (no leading/trailing hyphen)")
@@ -82,7 +86,7 @@ def main() -> None:
         die(f"{os.path.relpath(page_path, root)} already exists — pass --force to overwrite")
 
     url = f"{SITE}/go/{slug}"
-    name_comment = f"  # {args.name}" if args.name else ""
+    name_comment = f"  # {name}" if name else ""
 
     os.makedirs(page_dir, exist_ok=True)
     with open(page_path, "w") as f:
