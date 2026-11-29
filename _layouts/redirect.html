@@ -15,7 +15,19 @@
     (function () {
       var target = {{ page.redirect_to | jsonify }};
       if (typeof target !== "string" || !/^\/(?!\/)/.test(target)) target = "/";
-      location.replace(target + location.search + location.hash);
+      // MERGE any incoming query (e.g. a ?utm_source= a scanner/social added) into
+      // the target — which may already carry its own, like /redeem?code=X. Blind
+      // concatenation would make /redeem?code=X?utm=Y, and the redeem page would
+      // read the whole thing as the code. The target's own params win.
+      try {
+        var dest = new URL(target, location.origin);
+        new URLSearchParams(location.search).forEach(function (v, k) {
+          if (!dest.searchParams.has(k)) dest.searchParams.append(k, v);
+        });
+        location.replace(dest.pathname + dest.search + location.hash);
+      } catch (e) {
+        location.replace(target + location.search + location.hash);
+      }
     })();
   </script>
   {% if page.redirect_to %}<meta http-equiv="refresh" content="0; url={{ page.redirect_to }}">{% endif %}

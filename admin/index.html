@@ -881,6 +881,15 @@
     let savingId = null;       // id of an in-flight save, to block overlapping saves on a row
     let allGrants = [];
     let currentTab = 'codes';
+    let creatingCodes = false;   // in-flight guard: block double-submit of the create form
+
+    // Escape a value before interpolating it into innerHTML / an attribute, so a
+    // campaign/code/status string can never inject markup or script into the table.
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
 
     // Initialize
     document.addEventListener('DOMContentLoaded', async () => {
@@ -1099,13 +1108,13 @@
 
       tbody.innerHTML = filteredCodes.map(code => `
         <tr>
-          <td class="code-cell">${code.code}</td>
+          <td class="code-cell">${esc(code.code)}</td>
           <td>${code.duration_months} month${code.duration_months > 1 ? 's' : ''}</td>
           <td class="usage-cell" id="usage-${code.id}">${editingId === code.id
             ? allowEditorHtml(code)
-            : `${code.usage_display || '0/1'} <button class="btn-link btn-icon" onclick="editAllowance('${code.id}')" title="Edit allowance">Edit</button>`}</td>
-          <td>${code.campaign || '-'}</td>
-          <td><span class="badge badge-${code.status}">${code.status}</span></td>
+            : `${esc(code.usage_display || '0/1')} <button class="btn-link btn-icon" onclick="editAllowance('${code.id}')" title="Edit allowance">Edit</button>`}</td>
+          <td>${esc(code.campaign || '-')}</td>
+          <td><span class="badge badge-${esc(code.status)}">${esc(code.status)}</span></td>
           <td>${new Date(code.created_at).toLocaleDateString()}</td>
           <td class="actions-cell">
             <button class="btn-link btn-icon" onclick="copyRedemptionLink('${code.id}')" title="Copy Link">
@@ -1290,6 +1299,13 @@
       document.getElementById('group-custom-code').style.display = custom ? 'block' : 'none';
       document.getElementById('group-count').style.display = custom ? 'none' : 'block';
       document.getElementById('group-prefix').style.display = custom ? 'none' : 'block';
+      // Disable the now-hidden fields. A display:none field holding an invalid value
+      // (e.g. a Count of 0 or 101) otherwise blocks form submit via native
+      // constraint validation — and the browser can't focus a hidden field to show
+      // why, so the Generate button just looks unresponsive. Disabled fields are
+      // skipped by validation and not submitted.
+      document.getElementById('create-count').disabled = custom;
+      document.getElementById('create-prefix').disabled = custom;
       if (custom) onCustomCodeInput();   // refresh the hint for the current field
     }
 
@@ -1353,6 +1369,12 @@
         payload = { count, duration_months, max_uses, campaign, notes, prefix, code_expires_at };
       }
 
+      // In-flight guard: a double-tap on Generate would otherwise fire two create
+      // POSTs and mint twice the codes. Lock until the request settles.
+      if (creatingCodes) return;
+      creatingCodes = true;
+      const submitBtn = document.querySelector('#create-form button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       try {
         const data = await apiCall('create', 'POST', payload);
 
@@ -1369,6 +1391,9 @@
       } catch (error) {
         errorEl.textContent = error.message;
         errorEl.style.display = 'block';
+      } finally {
+        creatingCodes = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
