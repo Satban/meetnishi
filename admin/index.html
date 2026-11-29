@@ -1283,11 +1283,6 @@
       return !!sel && sel.value === 'custom';
     }
 
-    function setGenerateEnabled(enabled) {
-      const btn = document.querySelector('#create-form button[type="submit"]');
-      if (btn) btn.disabled = !enabled;
-    }
-
     // Toggle between auto-generate and custom-code modes: show only the relevant
     // fields. A custom code is exactly one code, so Count + Prefix are hidden.
     function onCodeTypeChange() {
@@ -1295,12 +1290,13 @@
       document.getElementById('group-custom-code').style.display = custom ? 'block' : 'none';
       document.getElementById('group-count').style.display = custom ? 'none' : 'block';
       document.getElementById('group-prefix').style.display = custom ? 'none' : 'block';
-      if (custom) onCustomCodeInput();   // validate the (possibly empty) field now
-      else setGenerateEnabled(true);     // auto-generate is always submittable
+      if (custom) onCustomCodeInput();   // refresh the hint for the current field
     }
 
-    // Live-validate the custom code via the shared helper, mirroring the server.
-    // Auto-uppercases as typed; the button is disabled until the code is valid.
+    // Live hint for the custom code (mirrors the server's rules), updated as the
+    // user types. It NEVER disables the Generate button — a disabled control reads
+    // as "unresponsive" on mobile. The button stays tappable and the submit handler
+    // validates on tap, showing a clear inline error for an empty or invalid code.
     function onCustomCodeInput() {
       const PA = window.PromoAllowance;
       const input = document.getElementById('create-custom-code');
@@ -1309,22 +1305,18 @@
       const hint = document.getElementById('create-code-hint');
       const DEFAULT_HINT = '6–20 letters or numbers. Stored and redeemed uppercase (users can type any case).';
 
-      if (!PA) { hint.textContent = DEFAULT_HINT; setGenerateEnabled(false); return; }
-      if (input.value.trim() === '') {
+      if (!PA || input.value.trim() === '') {
         hint.textContent = DEFAULT_HINT;
         hint.style.color = '';
-        setGenerateEnabled(false);
         return;
       }
       const norm = PA.normalizeCustomCode(input.value);
       if (norm.ok) {
         hint.textContent = `Will create: ${norm.code}`;
         hint.style.color = '';
-        setGenerateEnabled(true);
       } else {
         hint.textContent = norm.message;
         hint.style.color = '#c0392b';
-        setGenerateEnabled(false);
       }
     }
 
