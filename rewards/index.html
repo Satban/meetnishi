@@ -1,0 +1,327 @@
+---
+layout: default
+title: Get Another 6 Months
+description: Share your Nishi moment and unlock 6 more months of Nishi Premium.
+---
+<style>
+  /* /rewards - scoped to .rewards-main so it reuses the site tokens (navy + flame,
+     Newsreader/Archivo, near-square, hairline rules, no shadow) and matches the
+     redeem and /go welcome cards it sits alongside. Navy primary button, because
+     white-on-flame fails AA across the site. */
+  .rewards-main {
+    background: var(--bg-warm);
+    min-height: calc(100vh - var(--nav-height) - 1px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg) var(--space-sm) var(--space-xl);
+  }
+
+  .rewards-main .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 44px 36px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .rewards-main h1 {
+    font-size: 30px;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .rewards-main .lead {
+    font-size: 15.5px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    margin-bottom: 26px;
+    text-align: center;
+  }
+
+  .rewards-main .badge {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 22px;
+    background: var(--accent-tint);
+    color: var(--accent-dark);
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+  }
+
+  .rewards-main .form-group { margin-bottom: 16px; }
+
+  .rewards-main label.field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .rewards-main input[type="url"],
+  .rewards-main input[type="email"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    font-size: 16px;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color var(--duration-fast) var(--ease);
+  }
+
+  .rewards-main input:focus { outline: none; border-color: var(--accent); }
+
+  .rewards-main .help-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 7px;
+  }
+
+  .rewards-main .consent {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 18px 0 20px;
+    font-size: 13.5px;
+    color: var(--text-soft);
+    line-height: 1.5;
+  }
+  .rewards-main .consent input { margin-top: 3px; width: 16px; height: 16px; flex: 0 0 auto; }
+
+  /* Honeypot: off-screen, never shown to a human. */
+  .rewards-main .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .rewards-main .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 14px 24px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    white-space: normal;
+    text-align: center;
+    background: var(--text);
+    color: #fff;
+    border: 1px solid var(--text);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease);
+  }
+  .rewards-main .btn-primary:hover { background: transparent; color: var(--text); }
+  .rewards-main .btn-primary:disabled { background: var(--border-strong); border-color: var(--border-strong); cursor: not-allowed; }
+
+  .rewards-main .fineprint {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .rewards-main .msg {
+    padding: 13px 15px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .rewards-main .msg.error { background: #FBEDEC; border: 1px solid #F0C9C6; color: var(--error); }
+  .rewards-main .msg a { color: inherit; font-weight: 600; }
+
+  /* Result panel (success / already-claimed / paused) */
+  .rewards-main .result { text-align: center; }
+  .rewards-main .result .icon {
+    width: 66px; height: 66px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; background: var(--accent);
+  }
+  .rewards-main .result .icon svg { width: 34px; height: 34px; fill: #fff; }
+  .rewards-main .result h2 {
+    font-family: var(--font-serif); font-weight: 500; font-size: 24px;
+    line-height: 1.15; letter-spacing: -0.015em; color: var(--text); margin-bottom: 12px;
+  }
+  .rewards-main .result p { color: var(--text-soft); line-height: 1.6; }
+
+  /* The ordered "how it works" strip. */
+  .rewards-main .how {
+    margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border);
+    display: grid; gap: 12px;
+  }
+  .rewards-main .how .step { display: flex; gap: 12px; align-items: baseline; font-size: 13.5px; color: var(--text-soft); line-height: 1.5; }
+  .rewards-main .how .n {
+    flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent-tint); color: var(--accent-dark);
+    font-family: var(--font-sans); font-weight: 700; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  @media (max-width: 480px) {
+    .rewards-main .card { padding: 34px 22px; }
+    .rewards-main h1 { font-size: 26px; }
+  }
+</style>
+
+<main class="rewards-main">
+  <div class="card">
+    <!-- Form state -->
+    <div id="state-form">
+      <h1>Get another 6 months, on us</h1>
+      <span class="badge">6 more months of Premium</span>
+      <p class="lead">Shared a Nishi moment on social? Drop the link below and we will add <strong>6 months of Nishi Premium</strong>, so you land at 9 months total. We email your code.</p>
+
+      <div id="msg" class="msg error" hidden></div>
+
+      <form id="rw-form" novalidate>
+        <!-- Honeypot: must stay empty. -->
+        <div class="hp" aria-hidden="true">
+          <label>Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="post-url">Link to your post</label>
+          <input type="url" id="post-url" name="post_url" required placeholder="https://instagram.com/p/..." autocomplete="off">
+          <p class="help-text">A public post on Instagram, TikTok, X, YouTube or Facebook.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="email">Your Nishi email</label>
+          <input type="email" id="email" name="email" required placeholder="you@email.com" autocomplete="email">
+          <p class="help-text">The email you use (or plan to use) in the Nishi app. Your code lands here.</p>
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" id="consent" name="consent" required>
+          <span>This is my own public post, and I am OK sharing that I received free Premium.</span>
+        </label>
+
+        <button type="submit" class="btn-primary" id="rw-submit">Send my 6 months</button>
+        <p class="fineprint">No payment required. One reward per person.</p>
+      </form>
+
+      <div class="how">
+        <div class="step"><span class="n">1</span><span>Explore Nishi and find a moment worth sharing.</span></div>
+        <div class="step"><span class="n">2</span><span>Post a photo or video of your Nishi experience on social media.</span></div>
+        <div class="step"><span class="n">3</span><span>Paste the link above. We email your 6 bonus months.</span></div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div id="state-success" class="result" hidden>
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>
+      <h2>Check your email</h2>
+      <p id="success-lead">We sent your 6 bonus months. Open the link in that email to add them to your account.</p>
+    </div>
+
+    <!-- Already claimed -->
+    <div id="state-claimed" class="result" hidden>
+      <h2>You are already set</h2>
+      <p>It looks like this reward has already been claimed. It is one per person. If you think this is a mistake, email <a href="mailto:support@meetnishi.com">support@meetnishi.com</a>.</p>
+    </div>
+
+    <!-- Paused -->
+    <div id="state-paused" class="result" hidden>
+      <h2>This offer is paused</h2>
+      <p>We have hit our limit for now. Please check back soon, or email <a href="mailto:support@meetnishi.com">support@meetnishi.com</a>.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    'use strict';
+    var FN_URL = 'https://aqdapnwrsvyjrpiwtwip.supabase.co/functions/v1/reward-claim';
+    var form = document.getElementById('rw-form');
+    var btn = document.getElementById('rw-submit');
+    var msg = document.getElementById('msg');
+    var FALLBACK = 'We could not submit that right now. Please try again, or email <a href="mailto:support@meetnishi.com">support@meetnishi.com</a>.';
+    var FIELD_LABEL = { post_url: 'post link', email: 'email', consent: 'consent checkbox', body: 'form' };
+
+    function showError(html) { msg.innerHTML = html; msg.hidden = false; }
+    function swapTo(id, email) {
+      document.getElementById('state-form').hidden = true;
+      if (id === 'state-success' && email) {
+        document.getElementById('success-lead').textContent =
+          'We sent your 6 bonus months to ' + email + '. Open the link in that email to add them to your account.';
+      }
+      var el = document.getElementById(id);
+      el.hidden = false;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      msg.hidden = true;
+      if (!form.checkValidity()) {
+        var first = form.querySelector(':invalid');
+        var MSG = {
+          'post-url': 'Please paste the link to your public post.',
+          'email': 'Please enter a valid email.',
+          'consent': 'Please check the box to confirm.'
+        };
+        showError((first && MSG[first.id]) || 'Please complete the required fields.');
+        if (first) first.focus();
+        return;
+      }
+      var f = form.elements;
+      var email = f.namedItem('email').value.trim();
+      var data = {
+        post_url: f.namedItem('post_url').value.trim(),
+        email: email,
+        consent: f.namedItem('consent').checked,
+        website: f.namedItem('website').value
+      };
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      fetch(FN_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) { return { res: res, body: body }; });
+      }).then(function (r) {
+        var b = r.body || {};
+        if (r.res.ok && b.ok) {
+          if (b.status === 'already_claimed') { swapTo('state-claimed'); return; }
+          if (b.status === 'paused') { swapTo('state-paused'); return; }
+          swapTo('state-success', email); // 'issued'
+          return;
+        }
+        if (r.res.status === 429) {
+          showError('Too many tries. Please wait a minute and try again.');
+        } else if (r.res.status === 400 && b.field) {
+          showError('Please check the ' + (FIELD_LABEL[b.field] || 'form') + '.');
+        } else {
+          showError(FALLBACK);
+        }
+        btn.disabled = false;
+        btn.textContent = 'Send my 6 months';
+      }).catch(function () {
+        showError(FALLBACK);
+        btn.disabled = false;
+        btn.textContent = 'Send my 6 months';
+      });
+    });
+  })();
+</script>
