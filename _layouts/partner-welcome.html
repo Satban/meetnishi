@@ -1,0 +1,166 @@
+---
+layout: default
+---
+<style>
+  /* Partner welcome - the co-branded landing a member hits after scanning a
+     studio's QR (/go/<slug>). Scoped to .pw-main so it reuses the site tokens
+     (navy + flame, Newsreader/Archivo, near-square, hairline rules, no shadow)
+     and matches the redeem card it leads into. The "Claim" button target is a
+     fixed /redeem?code=<CODE> built from this page's own front matter - never
+     from the URL - so it is a plain internal link, not an open redirect. */
+  .pw-main {
+    background: var(--bg-warm);
+    min-height: calc(100vh - var(--nav-height) - 1px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg) var(--space-sm) var(--space-xl);
+  }
+
+  .pw-main .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 44px 36px;
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+  }
+
+  /* Co-brand lockup: the partner leads, Nishi sits beside it. */
+  .pw-lockup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+
+  .pw-lockup .pw-partner-logo {
+    max-height: 40px;
+    max-width: 180px;
+    width: auto;
+    display: block;
+  }
+
+  /* Text fallback when a partner has not sent a logo asset yet - a deliberate
+     navy wordmark, distinct from the flame code chip on the redeem page. */
+  .pw-lockup .pw-partner-wordmark {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 21px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .pw-lockup .pw-x {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .pw-lockup .pw-nishi {
+    height: 26px;
+    width: auto;
+    display: block;
+  }
+
+  .pw-main h1 {
+    font-size: 30px;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+    margin-bottom: 14px;
+  }
+
+  /* Offer badge - flame tint with AA-safe --accent-dark text, same as redeem. */
+  .pw-main .pw-badge {
+    display: inline-block;
+    background: var(--accent-tint);
+    color: var(--accent-dark);
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin-bottom: 22px;
+  }
+
+  .pw-main .pw-lead {
+    font-size: 15.5px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  /* Primary action - the site's navy button convention (white-on-flame fails
+     AA, so primary is navy everywhere on the site). */
+  .pw-main .pw-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 14px 24px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    white-space: normal;
+    text-align: center;
+    text-decoration: none;
+    background: var(--text);
+    color: #fff;
+    border: 1px solid var(--text);
+    border-radius: var(--radius-sm);
+    transition: all var(--duration-fast) var(--ease);
+  }
+
+  .pw-main .pw-cta:hover {
+    background: transparent;
+    color: var(--text);
+  }
+
+  .pw-main .pw-fineprint {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 16px;
+  }
+
+  @media (max-width: 480px) {
+    .pw-main .card { padding: 34px 22px; }
+    .pw-main h1 { font-size: 26px; }
+  }
+</style>
+
+<main class="pw-main">
+  <div class="card">
+    <div class="pw-lockup">
+      {% if page.logo %}
+      <img class="pw-partner-logo" src="{{ page.logo }}" alt="{{ page.studio | escape }}">
+      {% else %}
+      <span class="pw-partner-wordmark">{{ page.studio | escape }}</span>
+      {% endif %}
+      <span class="pw-x" aria-hidden="true">&times;</span>
+      <img class="pw-nishi" src="/assets/nishi_wordmark.png" alt="Nishi">
+    </div>
+
+    <h1>Welcome, {{ page.studio | escape }} members</h1>
+
+    {% if page.duration %}
+    <div class="pw-badge">{{ page.duration | escape }} free Premium</div>
+    {% endif %}
+
+    <p class="pw-lead">Your {{ page.studio | escape }} membership includes Nishi Premium, on us. Tap below to claim it. New to Nishi? You&rsquo;ll set up your account in the next step.</p>
+
+    <a class="pw-cta" href="/redeem?code={{ page.code }}">Claim my Premium</a>
+
+    <p class="pw-fineprint">No payment. Takes a few seconds.</p>
+  </div>
+</main>
