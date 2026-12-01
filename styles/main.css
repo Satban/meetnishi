@@ -525,11 +525,13 @@ p { color: var(--text-soft); }
 }
 
 .video-frame video,
+.video-frame iframe,
 .video-frame img.video-poster {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+  border: 0;
 }
 
 .video-play {
