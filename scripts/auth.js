@@ -33,6 +33,33 @@
 
   const REDIRECT_TO = `${window.location.origin}/verify.html`;
 
+  // adaction click id (aff_cid): return the pending value, FIRST-TOUCH. A previously stored value always wins
+  // (a later ?aff_cid in the URL can neither replace it nor, if malformed, clear it). Only when nothing is
+  // stored do we adopt a fresh, shape-valid ?aff_cid from the URL (and stash it) — this is the carrier that
+  // survives storage being cleared/partitioned mid-OAuth. Shape-invalid URL values are ignored outright, so
+  // they can never be sent or cause a 400 that deletes the good stored value.
+  const AFF_CID_RE = /^[A-Za-z0-9._~:/+=-]{1,128}$/;
+  function getPendingAffCid() {
+    let stored = null;
+    try { stored = localStorage.getItem('adaction_aff_cid'); } catch (_) {}
+    if (stored) return stored; // first-touch: the earliest captured value wins
+    let urlCid = null;
+    try { urlCid = (new URLSearchParams(window.location.search).get('aff_cid') || '').trim() || null; } catch (_) {}
+    if (urlCid && AFF_CID_RE.test(urlCid)) {
+      try { localStorage.setItem('adaction_aff_cid', urlCid); } catch (_) {}
+      return urlCid;
+    }
+    return null;
+  }
+
+  // Build the OAuth return URL, carrying a pending aff_cid through the provider round-trip in the URL itself
+  // (belt and suspenders over localStorage). It lands on /verify.html?aff_cid=..., where persistAffCid reads
+  // and then strips it.
+  function redirectWithAffCid() {
+    const cid = getPendingAffCid();
+    return cid ? `${REDIRECT_TO}?aff_cid=${encodeURIComponent(cid)}` : REDIRECT_TO;
+  }
+
   async function signInWithEmail(email) {
     return client.auth.signInWithOtp({
       email,
@@ -43,7 +70,7 @@
   // opts.selectAccount: force Google's account chooser (Nexus "Use a different
   // account"); without it Google silently re-picks the browser's signed-in account.
   async function signInWithGoogle(opts) {
-    const options = { redirectTo: REDIRECT_TO };
+    const options = { redirectTo: redirectWithAffCid() };
     if (opts && opts.selectAccount) options.queryParams = { prompt: 'select_account' };
     return client.auth.signInWithOAuth({ provider: 'google', options });
   }
@@ -51,7 +78,7 @@
   async function signInWithApple() {
     return client.auth.signInWithOAuth({
       provider: 'apple',
-      options: { redirectTo: REDIRECT_TO }
+      options: { redirectTo: redirectWithAffCid() }
     });
   }
 
@@ -139,6 +166,52 @@
     }
   }
 
+  // Bind a pending adaction click id to the signed-in account (first-touch, server-authoritative). Runs on
+  // every signed-in page load until it gets a DEFINITIVE answer, so it does not depend on verify.html's
+  // redirect timing (plan review R2 #6/#8): a 200 (bound / already / cid_taken) or a 400 (invalid) clears the
+  // pending value; a 500 / network error keeps it to retry on the next load. On success we also strip aff_cid
+  // from the URL so it does not linger in history (plan review R2 #9).
+  async function persistAffCid(session) {
+    const cid = getPendingAffCid();
+    if (!cid) return null;
+    const s = session || (await getSession());
+    const token = s && s.access_token;
+    if (!token) return null;
+    // Bound the request so an awaited bind (checkout backstop) can NEVER stall the sale: a stalled fetch or
+    // body aborts after 4s, is caught below, and returns null (checkout then proceeds unattributed).
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 4000);
+    try {
+      const resp = await fetch(`${window.NISHI_CONFIG.supabaseUrl}/functions/v1/bind-aff-cid`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+          'apikey': window.NISHI_CONFIG.supabaseAnonKey
+        },
+        body: JSON.stringify({ aff_cid: cid }),
+        signal: ctrl.signal
+      });
+      if (resp.status === 200 || resp.status === 400) {
+        // Definitive: stop retrying and remove the click id from storage and the visible URL.
+        try { localStorage.removeItem('adaction_aff_cid'); } catch (_) {}
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.has('aff_cid')) {
+            u.searchParams.delete('aff_cid');
+            window.history.replaceState({}, '', u.toString());
+          }
+        } catch (_) {}
+        return resp.status === 200 ? (await resp.json().catch(() => null)) : null;
+      }
+      return null; // 5xx -> keep pending, retry next load
+    } catch (e) {
+      return null; // network error / abort / timeout -> keep pending, retry next load
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   // Fire the claim automatically so it's seamless for users who are already
   // signed in: on page load with an existing session, and on fresh sign-ins.
   // Deduped to one attempt per page load. Pages that display premium status
@@ -150,9 +223,16 @@
     _claimAttempted = true;
     claimEmailGrants(session);
   }
-  getSession().then(autoClaim);
+  // Same one-attempt-per-load guard for the adaction bind.
+  let _affAttempted = false;
+  function autoBindAff(session) {
+    if (!session || _affAttempted) return;
+    _affAttempted = true;
+    persistAffCid(session);
+  }
+  getSession().then((s) => { autoClaim(s); autoBindAff(s); });
   client.auth.onAuthStateChange((event, session) => {
-    if (session) autoClaim(session);
+    if (session) { autoClaim(session); autoBindAff(session); }
   });
 
   window.NishiAuth = {
@@ -164,6 +244,8 @@
     onSession,
     claimEmailGrants,
     redeemPendingCode,
+    persistAffCid,
+    getPendingAffCid,
     signOut
   };
 

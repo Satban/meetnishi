@@ -71,11 +71,28 @@
       } catch (_) {}
       let dest = `/signup.html?plan=${encodeURIComponent(plan)}`;
       if (ref) dest += `&ref=${encodeURIComponent(ref)}`;
+      // Carry a pending adaction click id through the signup detour too (like ?ref), so it survives even when
+      // localStorage is unavailable and would otherwise be dropped before OAuth leaves our origin.
+      var pendingAff = (window.NishiAuth && window.NishiAuth.getPendingAffCid) ? window.NishiAuth.getPendingAffCid() : null;
+      if (pendingAff) dest += `&aff_cid=${encodeURIComponent(pendingAff)}`;
       window.location.href = dest;
       return;
     }
 
     setBusy(triggerEl, true);
+
+    // Bind any pending adaction click id BEFORE starting an attributable purchase, so a "clicked then paid"
+    // sequence can't lose attribution to the background session hook's timing. One retry covers a transient
+    // 5xx. We never BLOCK the sale on it: if the bind infra is down at this instant the purchase proceeds
+    // unattributed (a rare LOST conversion, never a wrongly-credited one). In the normal flow the bind already
+    // happened at sign-up, so this is only a backstop.
+    const hasPendingAff = window.NishiAuth && window.NishiAuth.getPendingAffCid && window.NishiAuth.getPendingAffCid();
+    if (hasPendingAff && window.NishiAuth.persistAffCid) {
+      try {
+        const r = await window.NishiAuth.persistAffCid(session);
+        if (r === null) { try { await window.NishiAuth.persistAffCid(session); } catch (_) {} }
+      } catch (_) {}
+    }
 
     const referred = !!(clickId || ref);
     const endpoint = referred ? 'create-referred-checkout' : 'create-checkout-session';
