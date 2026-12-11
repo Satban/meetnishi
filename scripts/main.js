@@ -133,6 +133,30 @@
     });
   }
 
+  // ----- adaction click-id capture (site-wide, first-touch) -----
+  // adaction appends ?aff_cid=<click id> to our landing URL. Capture it the moment the visitor lands on ANY
+  // page and stash it first-touch (never overwrite an earlier one), so it survives navigation to sign-up. The
+  // actual bind to the account happens later in auth.js once there is a session. Lightweight shape check only;
+  // the edge function is the authority. Storage may throw (private mode) -> swallow and move on.
+  function initAffCidCapture() {
+    try {
+      var u = new URL(location.href);
+      var cid = (u.searchParams.get('aff_cid') || '').trim();
+      if (!cid || cid.length > 128 || !/^[A-Za-z0-9._~:/+=-]+$/.test(cid)) return;
+      var stored = false;
+      try {
+        if (!localStorage.getItem('adaction_aff_cid')) localStorage.setItem('adaction_aff_cid', cid); // first-touch
+        stored = !!localStorage.getItem('adaction_aff_cid');
+      } catch (_) { stored = false; }
+      // Once safely captured, strip aff_cid from the visible URL so it never lingers in history or leaks via
+      // a same-origin referrer. If storage was blocked, LEAVE it in the URL so it can still carry forward.
+      if (stored) {
+        u.searchParams.delete('aff_cid');
+        history.replaceState({}, '', u.toString());
+      }
+    } catch (_) { /* no-op; auth.js can still read ?aff_cid from the URL */ }
+  }
+
   // ----- Smooth scroll for in-page anchors -----
   function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(a => {
@@ -156,6 +180,7 @@
     initFormStubs();
     initSmoothScroll();
     initSmartStoreLinks();
+    initAffCidCapture();
   }
 
   if (document.readyState === 'loading') {
