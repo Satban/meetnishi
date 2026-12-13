@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The 2027 Offer (runs through 2027-03-31). Flow: sign in with Apple/Google on this page ->
+       verify.html sends the buyer back here (localStorage 'nishi_offer_return') -> redirect to the
+       RevenueCat Web Purchase Link "Nishi Web (2027 Offer)" with the Supabase user id, straight to
+       checkout (package_id=$rc_annual). Product nishi_annual_2027_offer: 7 days free, $49.59 first
+       year, then $79.99/yr. Discount codes are OFF on that link (a code would cancel the trial).
+       c / s / utm_* query params are passed through to RevenueCat for attribution.
+       No analytics, pixels or third-party calls beyond Supabase auth and RevenueCat checkout. -->
+  <meta name="robots" content="noindex,nofollow">
+  <title>The 2027 Offer | Nishi</title>
+  <meta name="description" content="Try Nishi Premium free for 7 days, then $49.59 for your first year (regularly $79.99).">
+  <meta property="og:title" content="The 2027 Offer from Nishi">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="7 days free, then $49.59 for your first year (regularly $79.99). Cancel anytime.">
+  <meta property="og:image" content="https://meetnishi.com/assets/og/pricing.png">
+  <meta property="og:site_name" content="Nishi">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    body { background: var(--bg); color: var(--text); }
+    .offer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+    .offer-photo { position: sticky; top: 0; height: 100vh; background: var(--bg-warm); }
+    .offer-photo img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+    .offer-photo .quote {
+      position: absolute; left: 24px; right: 24px; bottom: 24px; max-width: 420px;
+      background: #fff; padding: 16px 18px; border-left: 4px solid var(--accent);
+      font-family: var(--font-serif); font-size: 19px; line-height: 1.35; font-weight: 500;
+    }
+    .offer-main { padding: 40px 56px 56px; max-width: 600px; width: 100%; }
+    .offer-mark { height: 34px; width: auto; display: block; }
+    .eyebrow {
+      margin: 40px 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent-dark);
+    }
+    h1.offer-title {
+      font-family: var(--font-serif); font-weight: 500; font-optical-sizing: auto;
+      font-size: clamp(32px, 4.2vw, 46px); line-height: 1.08; margin: 0 0 14px; letter-spacing: -0.01em;
+    }
+    .lede { font-size: 17px; line-height: 1.55; color: var(--text-soft); margin: 0 0 28px; }
+
+    .price-card { border: 1px solid var(--border); border-top: 4px solid var(--accent); padding: 24px; background: #fff; }
+    .free { font-family: var(--font-serif); font-size: 30px; font-weight: 500; margin: 0; }
+    .price-line { margin: 6px 0 0; font-size: 17px; }
+    .price-line s { color: var(--text-muted); margin-right: 6px; }
+    .price-line strong { font-size: 22px; }
+    .renew { margin: 4px 0 0; font-size: 14px; color: var(--text-muted); }
+    .nocharge {
+      margin: 18px 0 20px; padding: 12px 14px; background: var(--accent-tint);
+      border-left: 3px solid var(--accent); font-size: 15px; font-weight: 600; color: var(--text);
+    }
+    .auth-stack { display: flex; flex-direction: column; gap: 10px; }
+    .auth-btn2 {
+      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+      min-height: 52px; padding: 14px 20px; font-family: var(--font-sans); font-size: 15px; font-weight: 600;
+      border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--text);
+    }
+    .auth-btn2 svg { width: 20px; height: 20px; flex: none; }
+    .auth-btn2.dark { background: var(--text); color: #fff; }
+    .auth-btn2.light { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .auth-btn2:disabled { opacity: 0.6; cursor: default; }
+    .who { font-size: 14px; color: var(--text-muted); margin: 0 0 12px; }
+    .linkish { background: none; border: 0; padding: 0; color: var(--accent-dark); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; }
+    .status { min-height: 20px; margin: 12px 0 0; font-size: 14px; color: var(--error); }
+    .hint { margin: 12px 0 0; font-size: 13px; color: var(--text-muted); }
+    .small { margin: 14px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .section-h {
+      font-family: var(--font-serif); font-weight: 500; font-size: 24px; margin: 44px 0 16px;
+      padding-left: 14px; border-left: 4px solid var(--accent);
+    }
+    .gets { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+    .gets li { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .gets b { display: block; font-size: 16px; margin-bottom: 2px; }
+    .gets span { color: var(--text-soft); font-size: 15px; }
+    .steps { counter-reset: s; list-style: none; margin: 0; padding: 0; }
+    .steps li { counter-increment: s; position: relative; padding: 0 0 16px 44px; color: var(--text-soft); font-size: 15px; line-height: 1.5; }
+    .steps li::before {
+      content: counter(s); position: absolute; left: 0; top: -2px; width: 30px; height: 30px;
+      display: grid; place-items: center; background: var(--text); color: #fff; font-weight: 700; font-size: 14px;
+      border-radius: var(--radius-sm);
+    }
+    .steps b { color: var(--text); }
+    .fine { margin: 32px 0 0; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+    .fine a { color: var(--text-muted); }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 860px) {
+      .offer { grid-template-columns: 1fr; }
+      .offer-photo { position: relative; height: 46vh; min-height: 300px; max-height: 440px; }
+      .offer-photo .quote { left: 16px; right: 16px; bottom: 16px; font-size: 17px; }
+      .offer-main { padding: 28px 16px 40px; max-width: none; }
+      .eyebrow { margin-top: 28px; }
+      .offer-mark-top { display: none; }
+    }
+    @media (min-width: 861px) { .offer-mark-photo { display: none; } }
+    .offer-mark-photo { position: absolute; top: 16px; left: 16px; height: 30px; width: auto; }
+  </style>
+</head>
+<body>
+  <div class="offer">
+    <div class="offer-photo">
+      <img class="bg" src="/assets/lifestyle/coffee-woman.jpg" alt="A woman smiling over a cup of coffee at home" width="690" height="1122">
+      <img class="offer-mark-photo" src="/assets/nishi_wordmark.png" alt="Nishi">
+      <p class="quote">Less guessing about food. More enjoying it.</p>
+    </div>
+
+    <main class="offer-main">
+      <a href="/" class="offer-mark-top"><img class="offer-mark" src="/assets/nishi_wordmark.png" alt="Nishi"></a>
+
+      <!-- Live offer -->
+      <section id="live">
+        <p class="eyebrow">The 2027 Offer &middot; ends March 31</p>
+        <h1 class="offer-title">Make 2027 the year eating well feels easier.</h1>
+        <p class="lede">Nishi is your nutrition companion. It plans your week, helps you log meals in seconds, and shows you what's working.</p>
+
+        <div class="price-card">
+          <p class="free">7 days free</p>
+          <p class="price-line">Then <s>$79.99</s><strong>$49.59</strong> for your first year</p>
+          <p class="renew">Renews at $79.99 per year after that. You save $30.40.</p>
+          <p class="nocharge">Cancel within 7 days and you won't be charged.</p>
+
+          <div id="signed-out" class="auth-stack">
+            <button type="button" class="auth-btn2 dark" data-provider="apple">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+              Start free with Apple
+            </button>
+            <button type="button" class="auth-btn2 light" data-provider="google">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              Start free with Google
+            </button>
+            <p class="hint" id="webview-hint" hidden>Opened inside Instagram, Facebook or TikTok? Google sign-in may not work here. Use Apple, or tap the menu and choose "Open in browser".</p>
+          </div>
+
+          <div id="signed-in" hidden>
+            <p class="who">Signed in as <b id="who-email"></b></p>
+            <div class="auth-stack">
+              <button type="button" class="auth-btn2 dark" id="go-btn">Start my free week</button>
+            </div>
+            <p class="small"><button type="button" class="linkish" id="switch-btn">Use a different account</button></p>
+          </div>
+
+          <p class="status" id="status" role="status"></p>
+          <p class="small">New subscribers only. Nothing is charged today.</p>
+        </div>
+
+        <h2 class="section-h">What you get</h2>
+        <ul class="gets">
+          <li><b>A plan for your week</b><span>Meals that fit your goals and your taste, with a grocery list to match.</span></li>
+          <li><b>Logging in seconds</b><span>Say what you ate or snap a photo. Nishi does the math.</span></li>
+          <li><b>Insights in plain words</b><span>See what's working and one small thing to try next.</span></li>
+        </ul>
+
+        <h2 class="section-h">How it works</h2>
+        <ol class="steps">
+          <li><b>Sign in</b> with Apple or Google above.</li>
+          <li><b>Start your free week.</b> Add a card. Nothing is charged today.</li>
+          <li><b>Download Nishi</b> and sign in with the same account. Premium is already on.</li>
+        </ol>
+
+        <p class="fine">
+          Free for 7 days, then $49.59 for your first year, then $79.99 per year until you cancel.
+          Cancel anytime from the link in your receipt email. If you cancel within the first 7 days, you won't be charged.
+          Offer for new subscribers only, available through March 31, 2027.
+          Nishi is not a medical service and does not give medical advice.
+          <br><a href="/terms.html">Terms</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="mailto:support@meetnishi.com">support@meetnishi.com</a>
+        </p>
+      </section>
+
+      <!-- After March 31, 2027 -->
+      <section id="ended" hidden>
+        <p class="eyebrow">The 2027 Offer</p>
+        <h1 class="offer-title">This offer has ended.</h1>
+        <p class="lede">Thanks for your interest. You can still try Nishi free for 7 days.</p>
+        <a class="btn btn-primary" href="/pricing.html">See current pricing</a>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="/scripts/config.js"></script>
+  <script src="/scripts/auth.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    // RevenueCat Web Purchase Link "Nishi Web (2027 Offer)" (production).
+    var PAY_BASE = 'https://pay.rev.cat/ovyvkowxtbqzvfqc/';
+    var PACKAGE = '$rc_annual';
+    // End of March 31, 2027 in US Pacific time (PDT, UTC-7).
+    var ENDS_AT = Date.parse('2027-04-01T07:00:00Z');
+    var RETURN_KEY = 'nishi_offer_return';
+    var CTX_KEY = 'nishi_offer_ctx';
+
+    if (Date.now() >= ENDS_AT) {
+      document.getElementById('live').hidden = true;
+      document.getElementById('ended').hidden = false;
+      return;
+    }
+
+    var statusEl = document.getElementById('status');
+    function setStatus(msg) { statusEl.textContent = msg || ''; }
+
+    function clean(v) {
+      v = (v || '').trim().toLowerCase();
+      return /^[a-z0-9_.-]{1,40}$/.test(v) ? v : '';
+    }
+
+    // Attribution: keep c/s/utm_* from the landing URL across the sign-in round trip.
+    var q = new URLSearchParams(location.search);
+    var ctx = {};
+    try { ctx = JSON.parse(localStorage.getItem(CTX_KEY) || '{}') || {}; } catch (_) { ctx = {}; }
+    var incoming = {
+      utm_source: clean(q.get('utm_source')) || clean(q.get('s')),
+      utm_campaign: clean(q.get('utm_campaign')) || clean(q.get('c')),
+      utm_medium: clean(q.get('utm_medium')),
+      utm_content: clean(q.get('utm_content'))
+    };
+    if (incoming.utm_source || incoming.utm_campaign) {
+      ctx = incoming;
+      try { localStorage.setItem(CTX_KEY, JSON.stringify(ctx)); } catch (_) {}
+    }
+
+    function checkoutUrl(uid) {
+      var p = new URLSearchParams();
+      p.set('package_id', PACKAGE);
+      p.set('utm_source', ctx.utm_source || 'direct');
+      p.set('utm_medium', ctx.utm_medium || 'offer_page');
+      p.set('utm_campaign', ctx.utm_campaign || 'offer_2027');
+      if (ctx.utm_content) p.set('utm_content', ctx.utm_content);
+      return PAY_BASE + encodeURIComponent(uid) + '?' + p.toString();
+    }
+
+    var ua = navigator.userAgent || '';
+    if (/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance/i.test(ua)) {
+      document.getElementById('webview-hint').hidden = false;
+    }
+
+    function ready() { return window.NishiAuth && window.NishiAuth.client; }
+
+    var currentUid = null;
+    function showSignedIn(session) {
+      currentUid = session.user.id;
+      document.getElementById('who-email').textContent = session.user.email || 'your account';
+      document.getElementById('signed-out').hidden = true;
+      document.getElementById('signed-in').hidden = false;
+    }
+    function showSignedOut() {
+      currentUid = null;
+      document.getElementById('signed-in').hidden = true;
+      document.getElementById('signed-out').hidden = false;
+    }
+
+    function goCheckout() {
+      if (!currentUid) return;
+      document.getElementById('go-btn').disabled = true;
+      setStatus('');
+      window.location.href = checkoutUrl(currentUid);
+    }
+
+    async function signIn(provider) {
+      setStatus('');
+      try { localStorage.setItem(RETURN_KEY, JSON.stringify({ path: '/2027/', at: Date.now() })); } catch (_) {}
+      var res = provider === 'apple'
+        ? await window.NishiAuth.signInWithApple()
+        : await window.NishiAuth.signInWithGoogle();
+      if (res && res.error) setStatus('Sign-in did not start. Please try again.');
+    }
+
+    async function boot() {
+      if (!ready()) { setTimeout(boot, 100); return; }
+      document.querySelectorAll('[data-provider]').forEach(function (b) {
+        b.addEventListener('click', function () { signIn(b.getAttribute('data-provider')); });
+      });
+      document.getElementById('go-btn').addEventListener('click', goCheckout);
+      document.getElementById('switch-btn').addEventListener('click', async function () {
+        // Raw client: NishiAuth.signOut() would also redirect to the homepage.
+        try { await window.NishiAuth.client.auth.signOut(); } catch (_) {}
+        showSignedOut();
+      });
+
+      var session = await window.NishiAuth.getSession();
+      if (session && session.user) {
+        showSignedIn(session);
+        // Just came back from sign-in: go straight to checkout.
+        if (q.get('go') === '1') {
+          history.replaceState({}, '', location.pathname);
+          setStatus('');
+          document.getElementById('go-btn').textContent = 'Opening secure checkout…';
+          goCheckout();
+        }
+      } else {
+        showSignedOut();
+      }
+    }
+    document.addEventListener('DOMContentLoaded', boot);
+  })();
+  </script>
+</body>
+</html>

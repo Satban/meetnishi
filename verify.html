@@ -100,6 +100,15 @@
             }
           }
         } catch (_) { dest = '/account.html'; }
+        // Offer pages (e.g. /2027/) stash a return path before sign-in. Exact allowlist, 1 hour max.
+        try {
+          const raw = localStorage.getItem('nishi_offer_return');
+          if (raw) {
+            localStorage.removeItem('nishi_offer_return');
+            const r = JSON.parse(raw);
+            if (r && r.path === '/2027/' && Date.now() - r.at < 3600000) dest = '/2027/?go=1';
+          }
+        } catch (_) {}
         title.textContent = 'You are signed in.';
         sub.textContent = dest === '/account.html' ? 'Taking you to your account…' : 'Taking you back…';
         setTimeout(() => { window.location.href = dest; }, 600);
