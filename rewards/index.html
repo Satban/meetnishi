@@ -1,7 +1,7 @@
 ---
 layout: default
-title: Get Another 6 Months
-description: Share your Nishi moment and unlock 6 more months of Nishi Premium.
+title: More Premium, on us
+description: Share a Nishi moment and get Nishi Premium through 9 months from when you redeem.
 ---
 <style>
   /* /rewards - scoped to .rewards-main so it reuses the site tokens (navy + flame,
@@ -187,9 +187,9 @@ description: Share your Nishi moment and unlock 6 more months of Nishi Premium.
   <div class="card">
     <!-- Form state -->
     <div id="state-form">
-      <h1>Get another 6 months, on us</h1>
-      <span class="badge">6 more months of Premium</span>
-      <p class="lead">Shared a Nishi moment on social? Drop the link below and we will add <strong>6 months of Nishi Premium</strong>, so you land at 9 months total. We email your code.</p>
+      <h1>More Premium, on us</h1>
+      <span class="badge">9 months from redemption</span>
+      <p class="lead">Shared a Nishi moment on social? Send us the link and we will email you a reward code. Redeem it for <strong>Nishi Premium through the date 9 months after you redeem</strong>. If your current access already runs later, that date stays.</p>
 
       <div id="msg" class="msg error" hidden></div>
 
@@ -216,14 +216,14 @@ description: Share your Nishi moment and unlock 6 more months of Nishi Premium.
           <span>This is my own public post, and I am OK sharing that I received free Premium.</span>
         </label>
 
-        <button type="submit" class="btn-primary" id="rw-submit">Send my 6 months</button>
-        <p class="fineprint">No payment required. One reward per person.</p>
+        <button type="submit" class="btn-primary" id="rw-submit">Send my reward code</button>
+        <p class="fineprint">No payment required. One reward per account.</p>
       </form>
 
       <div class="how">
         <div class="step"><span class="n">1</span><span>Explore Nishi and find a moment worth sharing.</span></div>
         <div class="step"><span class="n">2</span><span>Post a photo or video of your Nishi experience on social media.</span></div>
-        <div class="step"><span class="n">3</span><span>Paste the link above. We email your 6 bonus months.</span></div>
+        <div class="step"><span class="n">3</span><span>Paste the link above. We will email your reward code.</span></div>
       </div>
     </div>
 
@@ -231,13 +231,13 @@ description: Share your Nishi moment and unlock 6 more months of Nishi Premium.
     <div id="state-success" class="result" hidden>
       <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>
       <h2>Check your email</h2>
-      <p id="success-lead">We sent your 6 bonus months. Open the link in that email to add them to your account.</p>
+      <p id="success-lead">We sent your reward code. Open the link in that email to redeem it.</p>
     </div>
 
     <!-- Already claimed -->
     <div id="state-claimed" class="result" hidden>
       <h2>You are already set</h2>
-      <p>It looks like this reward has already been claimed. It is one per person. If you think this is a mistake, email <a href="mailto:support@meetnishi.com">support@meetnishi.com</a>.</p>
+      <p>It looks like this reward has already been claimed. It is one per account. If you think this is a mistake, email <a href="mailto:support@meetnishi.com">support@meetnishi.com</a>.</p>
     </div>
 
     <!-- Paused -->
@@ -263,7 +263,7 @@ description: Share your Nishi moment and unlock 6 more months of Nishi Premium.
       document.getElementById('state-form').hidden = true;
       if (id === 'state-success' && email) {
         document.getElementById('success-lead').textContent =
-          'We sent your 6 bonus months to ' + email + '. Open the link in that email to add them to your account.';
+          'We sent your reward code to ' + email + '. Open the link in that email to redeem it.';
       }
       var el = document.getElementById(id);
       el.hidden = false;
@@ -316,11 +316,11 @@ description: Share your Nishi moment and unlock 6 more months of Nishi Premium.
           showError(FALLBACK);
         }
         btn.disabled = false;
-        btn.textContent = 'Send my 6 months';
+        btn.textContent = 'Send my reward code';
       }).catch(function () {
         showError(FALLBACK);
         btn.disabled = false;
-        btn.textContent = 'Send my 6 months';
+        btn.textContent = 'Send my reward code';
       });
     });
   })();
